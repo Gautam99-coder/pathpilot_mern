@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import UserNavbar from '../../components/user/UserNavbar'
@@ -21,8 +22,8 @@ export default function UserProfile() {
     const fetchData = async () => {
       try {
         const [profileRes, enrollRes] = await Promise.all([
-          fetch('/api/auth/profile', { headers: { 'Authorization': `Bearer ${token}` } }),
-          fetch('/api/user/dashboard', { headers: { 'Authorization': `Bearer ${token}` } })
+          apiFetch('/api/auth/profile', { headers: { 'Authorization': `Bearer ${token}` } }),
+          apiFetch('/api/user/dashboard', { headers: { 'Authorization': `Bearer ${token}` } })
         ])
         if (!profileRes.ok || !enrollRes.ok) throw new Error("Failed to fetch data")
         const profileData = await profileRes.json()

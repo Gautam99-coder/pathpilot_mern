@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import AdminSidebar from '../../components/admin/AdminSidebar'
@@ -14,7 +15,7 @@ export default function AdminCareerPath() {
   useEffect(() => {
     const fetchPaths = async () => {
       try {
-        const res = await fetch('/api/paths');
+        const res = await apiFetch('/api/paths');
         const data = await res.json();
         setPathList(data);
       } catch (err) {
@@ -53,7 +54,7 @@ export default function AdminCareerPath() {
     setImportError('')
     setImportResults(null)
     try {
-      const res = await fetch('/api/admin/paths/import', {
+      const res = await apiFetch('/api/admin/paths/import', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token')}` },
         body: JSON.stringify({ courses: selected })
@@ -62,7 +63,7 @@ export default function AdminCareerPath() {
       if (!res.ok) throw new Error(data.message || 'Import request failed.')
       setImportResults(data)
       if (data.summary.imported) {
-        const pathsRes = await fetch('/api/paths')
+        const pathsRes = await apiFetch('/api/paths')
         if (pathsRes.ok) setPathList(await pathsRes.json())
       }
     } catch (error) {
@@ -81,7 +82,7 @@ export default function AdminCareerPath() {
     if (window.confirm("Are you sure you want to delete this career path?")) {
       const token = localStorage.getItem('token');
       try {
-        await fetch(`/api/admin/paths/${id}`, {
+        await apiFetch(`/api/admin/paths/${id}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${token}` }
         });

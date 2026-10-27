@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import React, { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import AdminSidebar from "../../components/admin/AdminSidebar";
@@ -30,7 +31,7 @@ export default function PathBuilder() {
   useEffect(() => {
     const fetchPath = async () => {
       try {
-        const res = await fetch(`/api/paths/${id}`);
+        const res = await apiFetch(`/api/paths/${id}`);
         if (res.ok) {
           const currentPath = await res.json();
           setRoadmapTitle(currentPath.title || "");
@@ -193,7 +194,7 @@ export default function PathBuilder() {
     const token = localStorage.getItem('token');
     
     try {
-      const res = await fetch(`/api/admin/paths/${id}`, {
+      const res = await apiFetch(`/api/admin/paths/${id}`, {
         method: 'PUT',
         headers: { 
           'Content-Type': 'application/json',

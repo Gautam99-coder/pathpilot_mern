@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useEffect, useState } from 'react';
 import AdminSidebar from '../../components/admin/AdminSidebar';
 
@@ -16,7 +17,7 @@ export default function AdminDashboard() {
     const fetchStats = async () => {
       const token = localStorage.getItem('token');
       try {
-        const res = await fetch('/api/admin/stats', {
+        const res = await apiFetch('/api/admin/stats', {
           headers: { Authorization: `Bearer ${token}` }
         });
         const data = await res.json();

@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useState, useEffect, useCallback } from 'react'
 import AdminSidebar from '../../components/admin/AdminSidebar'
 import { Link } from 'react-router-dom'
@@ -17,7 +18,7 @@ const [userEnrollments, setUserEnrollments] = useState({}) // Store enrollments 
 const fetchUserEnrollments = useCallback(async (userList, token) => {
   const enrollmentPromises = userList.map(async (user) => {
     try {
-      const res = await fetch(`/api/admin/user-enrollments/${user._id}`, {
+      const res = await apiFetch(`/api/admin/user-enrollments/${user._id}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) return { userId: user._id, enrollments: await res.json() };
@@ -35,7 +36,7 @@ const fetchUserEnrollments = useCallback(async (userList, token) => {
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (!token) return;
-    fetch('/api/admin/users', { headers: { 'Authorization': `Bearer ${token}` } })
+    apiFetch('/api/admin/users', { headers: { 'Authorization': `Bearer ${token}` } })
       .then(r => r.ok ? r.json() : r.json().then(e => Promise.reject(e)))
       .then(data => {
         const list = Array.isArray(data) ? data : []
@@ -58,7 +59,7 @@ const handleDelete = async (id) => {
   if (!window.confirm('Delete user?')) return;
   const token = localStorage.getItem('token');
   try {
-    const res = await fetch(`/api/admin/users/${id}`, {
+    const res = await apiFetch(`/api/admin/users/${id}`, {
       method: 'DELETE',
       headers: { 'Authorization': `Bearer ${token}` }
     });
@@ -332,7 +333,7 @@ e.preventDefault();
 
 const token = localStorage.getItem('token');
 try {
-  const res = await fetch(`/api/admin/users/${editModal._id}`, {
+  const res = await apiFetch(`/api/admin/users/${editModal._id}`, {
     method: 'PUT',
     headers: { 
       'Content-Type': 'application/json',

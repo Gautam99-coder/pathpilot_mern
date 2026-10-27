@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import GuestNavbar from "../../components/guest/GuestNavbar";
@@ -73,7 +74,7 @@ export default function PathFinder() {
     setStep(questions.length); // Results step
 
     try {
-      const res = await fetch("/api/paths");
+      const res = await apiFetch("/api/paths");
       const allPaths = await res.json();
 
       // Simple scoring: Count occurrences of tags in answers

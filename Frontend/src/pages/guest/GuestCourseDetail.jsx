@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import GuestNavbar from '../../components/guest/GuestNavbar'
@@ -13,7 +14,7 @@ export default function GuestCourseDetail() {
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch('/api/paths', { signal: controller.signal })
+    apiFetch('/api/paths', { signal: controller.signal })
       .then(async response => {
         if (!response.ok) throw new Error('Courses are unavailable right now.')
         return response.json()
@@ -21,7 +22,7 @@ export default function GuestCourseDetail() {
       .then(paths => {
         const match = paths.find(item => item.title?.toLowerCase() === decoded.toLowerCase())
         if (!match) throw new Error('This course could not be found.')
-        return fetch(`/api/paths/${match._id}`, { signal: controller.signal })
+        return apiFetch(`/api/paths/${match._id}`, { signal: controller.signal })
       })
       .then(async response => {
         if (!response.ok) throw new Error('This course could not be loaded.')

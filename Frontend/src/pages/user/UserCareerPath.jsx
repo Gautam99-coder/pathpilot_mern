@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useState, useEffect } from "react";
 import UserNavbar from "../../components/user/UserNavbar";
 import { Link } from "react-router-dom";
@@ -12,7 +13,7 @@ const [loading, setLoading] = useState(true);
 useEffect(() => {
   const fetchPaths = async () => {
     try {
-      const res = await fetch('/api/paths');
+      const res = await apiFetch('/api/paths');
       const data = await res.json();
       setCareerPaths(Array.isArray(data) ? data : []);
     } catch (err) {

@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useState, useRef, useEffect } from 'react'
 import AdminSidebar from '../../components/admin/AdminSidebar'
 
@@ -18,7 +19,7 @@ export default function AdminSettings() {
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (!token) return;
-    fetch('/api/auth/profile', { headers: { 'Authorization': `Bearer ${token}` } })
+    apiFetch('/api/auth/profile', { headers: { 'Authorization': `Bearer ${token}` } })
       .then(r => r.json())
       .then(data => {
         setForm({ fullName: data.name||'', email: data.email||'', phone: data.phone||'', location: data.location||'', bio: data.bio||'', website: data.website||'' })
@@ -35,7 +36,7 @@ export default function AdminSettings() {
     try {
       setIsUploading(true);
       setError('');
-      const res = await fetch('/api/auth/profile', {
+      const res = await apiFetch('/api/auth/profile', {
         method: 'PUT',
         headers: { 
           'Content-Type': 'application/json',

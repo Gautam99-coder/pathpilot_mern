@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AdminSidebar from "../../components/admin/AdminSidebar";
@@ -60,7 +61,7 @@ export default function AdminAddUser() {
     setIsLoading(true);
     
     try {
-      const res = await fetch('/api/admin/users', {
+      const res = await apiFetch('/api/admin/users', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',

@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useState, useRef, useEffect } from 'react'
 import UserNavbar from '../../components/user/UserNavbar'
 import UserFooter from '../../components/user/UserFooter'
@@ -21,7 +22,7 @@ export default function UserSettings() {
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (!token) return;
-    fetch('/api/auth/profile', { headers: { 'Authorization': `Bearer ${token}` } })
+    apiFetch('/api/auth/profile', { headers: { 'Authorization': `Bearer ${token}` } })
       .then(r => r.json())
       .then(data => {
         setForm({ fullName: data.name||'', email: data.email||'', phone: data.phone||'', location: data.location||'', bio: data.bio||'' })
@@ -65,7 +66,7 @@ export default function UserSettings() {
     try {
       setIsUploading(true);
       setError('');
-      const res = await fetch('/api/auth/profile', {
+      const res = await apiFetch('/api/auth/profile', {
         method: 'PUT',
         headers: { 
           'Content-Type': 'application/json',

@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AuthLayout from '../../components/shared/AuthLayout'
@@ -24,7 +25,7 @@ export default function Register() {
     setErrors({})
     setLoading(true)
     try {
-      const response = await fetch('/api/auth/register', {
+      const response = await apiFetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: form.fullName.trim(), email: form.email.trim(), password: form.password })
@@ -66,7 +67,7 @@ export default function Register() {
     setLoading(true)
     setErrors({})
     try {
-      const response = await fetch('/api/auth/verify-email', {
+      const response = await apiFetch('/api/auth/verify-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: form.email.trim(), otp })

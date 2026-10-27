@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useState } from 'react'
 import UserNavbar from '../../components/user/UserNavbar'
 import UserFooter from '../../components/user/UserFooter'
@@ -21,7 +22,7 @@ export default function UserContact() {
     try {
       setSubmitting(true)
       setServerError('')
-      const res = await fetch('/api/auth/contact', {
+      const res = await apiFetch('/api/auth/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

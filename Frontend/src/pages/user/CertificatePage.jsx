@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import jsPDF from "jspdf";
@@ -13,7 +14,7 @@ export default function CertificatePage() {
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (!token) return;
-    fetch('/api/auth/profile', {
+    apiFetch('/api/auth/profile', {
       headers: { 'Authorization': `Bearer ${token}` }
     })
       .then(r => r.json())

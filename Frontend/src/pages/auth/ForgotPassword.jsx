@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AuthLayout from '../../components/shared/AuthLayout'
@@ -36,7 +37,7 @@ export default function ForgotPassword() {
     setLoading(true)
     setError('')
     try {
-      const response = await fetch('/api/auth/forgot-password', {
+      const response = await apiFetch('/api/auth/forgot-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim() })
@@ -64,7 +65,7 @@ export default function ForgotPassword() {
     setLoading(true)
     setError('')
     try {
-      const response = await fetch('/api/auth/reset-password', {
+      const response = await apiFetch('/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), otp, newPassword })

@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import GuestNavbar from '../../components/guest/GuestNavbar'
@@ -9,7 +10,7 @@ export default function GuestAbout() {
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch('/api/paths', { signal: controller.signal })
+    apiFetch('/api/paths', { signal: controller.signal })
       .then(response => response.ok ? response.json() : [])
       .then(data => { if (!controller.signal.aborted) setPaths(Array.isArray(data) ? data : []) })
       .catch(() => { if (!controller.signal.aborted) setPaths([]) })

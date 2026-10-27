@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
 import AdminSidebar from "../../components/admin/AdminSidebar";
@@ -11,7 +12,7 @@ export default function AdminUserGroups() {
     const token = localStorage.getItem('token');
     if (!token || !id) return;
 
-    fetch(`/api/admin/users`, {
+    apiFetch(`/api/admin/users`, {
       headers: { 'Authorization': `Bearer ${token}` }
     })
       .then(r => r.json())

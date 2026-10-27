@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import PathPilotLoader from '../../components/shared/PathPilotLoader';
@@ -53,7 +54,7 @@ export default function UserProgress() {
     }
 
     try {
-      const res = await fetch(`/api/user/progress/${pathId}`, {
+      const res = await apiFetch(`/api/user/progress/${pathId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
 
@@ -96,7 +97,7 @@ export default function UserProgress() {
     setPaymentMessage({ type: '', text: '' });
 
     try {
-      const orderRes = await fetch(`/api/user/progress/${pathId}/donation/order`, {
+      const orderRes = await apiFetch(`/api/user/progress/${pathId}/donation/order`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -164,7 +165,7 @@ export default function UserProgress() {
           try {
             setPaymentLoading(true);
 
-            const verifyRes = await fetch(`/api/user/progress/${pathId}/donation/verify`, {
+            const verifyRes = await apiFetch(`/api/user/progress/${pathId}/donation/verify`, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',

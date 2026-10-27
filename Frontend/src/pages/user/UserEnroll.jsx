@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import UserNavbar from "../../components/user/UserNavbar";
@@ -66,7 +67,7 @@ export default function UserEnroll() {
       const enrollPathId = pathId || params.get('pathId');
 
       try {
-        const res = await fetch(`/api/user/enroll/${enrollPathId}`, {
+        const res = await apiFetch(`/api/user/enroll/${enrollPathId}`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${token}` }
         });

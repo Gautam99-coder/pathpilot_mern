@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import UserNavbar from "../../components/user/UserNavbar";
@@ -15,7 +16,7 @@ export default function UserCourseDetail() {
   useEffect(() => {
     const fetchPath = async () => {
       try {
-        const res = await fetch(`/api/paths/${id}`);
+        const res = await apiFetch(`/api/paths/${id}`);
         if (res.ok) {
           const data = await res.json();
           setPath(data);
@@ -28,7 +29,7 @@ export default function UserCourseDetail() {
       const token = localStorage.getItem('token');
       if (token) {
         try {
-          const res = await fetch(`/api/user/progress/${id}`, {
+          const res = await apiFetch(`/api/user/progress/${id}`, {
             headers: { 'Authorization': `Bearer ${token}` }
           });
           if (res.ok) setIsEnrolled(true);

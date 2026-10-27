@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import AuthLayout from '../../components/shared/AuthLayout'
@@ -20,7 +21,7 @@ export default function Login() {
 
     setLoading(true)
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await apiFetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), password })

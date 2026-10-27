@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import AdminSidebar from "../../components/admin/AdminSidebar";
@@ -160,7 +161,7 @@ export default function PathBuilder() {
     const token = localStorage.getItem('token');
     
     try {
-      const res = await fetch('/api/admin/paths', {
+      const res = await apiFetch('/api/admin/paths', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',

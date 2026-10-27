@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import PathPilotLoader from "../../components/shared/PathPilotLoader";
@@ -23,7 +24,7 @@ export default function UserQuiz() {
     if (!pathId) return;
     const fetchQuiz = async () => {
       try {
-        const res = await fetch(`/api/paths/${pathId}`);
+        const res = await apiFetch(`/api/paths/${pathId}`);
         if (res.ok) {
           const data = await res.json();
           const phase = data.phases?.[phaseIndex];
@@ -66,7 +67,7 @@ export default function UserQuiz() {
     if (pathId) {
       try {
         // Submit quiz score to backend
-        const res = await fetch(`/api/user/progress/${pathId}/quiz`, {
+        const res = await apiFetch(`/api/user/progress/${pathId}/quiz`, {
           method: 'POST',
           headers: { 
             'Content-Type': 'application/json',

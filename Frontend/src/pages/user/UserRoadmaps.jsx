@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import UserNavbar from '../../components/user/UserNavbar'
@@ -13,7 +14,7 @@ export default function UserRoadmaps() {
 
     const fetchDashboard = async () => {
       try {
-        const res = await fetch('/api/user/dashboard', {
+        const res = await apiFetch('/api/user/dashboard', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await res.json();

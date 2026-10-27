@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import UserNavbar from '../../components/user/UserNavbar'
@@ -33,7 +34,7 @@ export default function UserHome() {
     setLoading(true)
     setError('')
     try {
-      const response = await fetch('/api/user/dashboard', {
+      const response = await apiFetch('/api/user/dashboard', {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!response.ok) throw new Error('Your learning progress could not be loaded.')

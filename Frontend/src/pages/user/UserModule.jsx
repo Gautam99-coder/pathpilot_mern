@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import PathPilotLoader from "../../components/shared/PathPilotLoader";
@@ -21,7 +22,7 @@ export default function ModulePage() {
     if (!pathId) return;
     const fetchPath = async () => {
       try {
-        const res = await fetch(`/api/paths/${pathId}`);
+        const res = await apiFetch(`/api/paths/${pathId}`);
         if (res.ok) {
           const data = await res.json();
           setPhaseData(data.phases?.[phaseIndex]);
@@ -39,7 +40,7 @@ export default function ModulePage() {
     setUpdating(true);
     const token = localStorage.getItem('token');
     try {
-      const res = await fetch(`/api/user/progress/${pathId}/complete-phase`, {
+      const res = await apiFetch(`/api/user/progress/${pathId}/complete-phase`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',

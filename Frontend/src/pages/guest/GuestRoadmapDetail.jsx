@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import GuestNavbar from '../../components/guest/GuestNavbar'
@@ -12,7 +13,7 @@ export default function GuestRoadmapDetail() {
 
   useEffect(() => {
     const controller = new AbortController()
-    fetch(`/api/paths/${id}`, { signal: controller.signal })
+    apiFetch(`/api/paths/${id}`, { signal: controller.signal })
       .then(async response => {
         if (!response.ok) throw new Error(response.status === 404 ? 'This roadmap could not be found.' : 'This roadmap is unavailable right now.')
         return response.json()

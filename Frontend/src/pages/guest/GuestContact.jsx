@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useState } from 'react'
 import GuestNavbar from '../../components/guest/GuestNavbar'
 import GuestFooter from '../../components/guest/GuestFooter'
@@ -22,7 +23,7 @@ export default function GuestContact() {
     try {
       setSubmitting(true)
       setServerError('')
-      const res = await fetch('/api/auth/contact', {
+      const res = await apiFetch('/api/auth/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useEffect, useState } from 'react';
 import AdminSidebar from '../../components/admin/AdminSidebar';
 
@@ -34,8 +35,8 @@ export default function AdminNotifications() {
       setError('');
 
       const [contactsRes, notificationsRes] = await Promise.all([
-        fetch('/api/admin/contacts', { headers: { Authorization: `Bearer ${token}` } }),
-        fetch('/api/admin/notifications', { headers: { Authorization: `Bearer ${token}` } })
+        apiFetch('/api/admin/contacts', { headers: { Authorization: `Bearer ${token}` } }),
+        apiFetch('/api/admin/notifications', { headers: { Authorization: `Bearer ${token}` } })
       ]);
 
       const contactsData = await contactsRes.json();
@@ -70,7 +71,7 @@ export default function AdminNotifications() {
       setError('');
       setMessage('');
 
-      const res = await fetch('/api/admin/notifications', {
+      const res = await apiFetch('/api/admin/notifications', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -99,7 +100,7 @@ export default function AdminNotifications() {
 
   const updateContact = async (contactId, status) => {
     try {
-      const res = await fetch(`/api/admin/contacts/${contactId}`, {
+      const res = await apiFetch(`/api/admin/contacts/${contactId}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -130,7 +131,7 @@ export default function AdminNotifications() {
       setError('');
       setMessage('');
 
-      const res = await fetch(`/api/admin/contacts/${contactId}/reply`, {
+      const res = await apiFetch(`/api/admin/contacts/${contactId}/reply`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -155,7 +156,7 @@ export default function AdminNotifications() {
 
   const markNotificationRead = async notificationId => {
     try {
-      const res = await fetch(`/api/admin/notifications/${notificationId}/read`, {
+      const res = await apiFetch(`/api/admin/notifications/${notificationId}/read`, {
         method: 'PATCH',
         headers: { Authorization: `Bearer ${token}` }
       });

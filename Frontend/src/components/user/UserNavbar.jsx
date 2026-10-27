@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import BrandLogo from '../shared/BrandLogo'
@@ -23,7 +24,7 @@ export default function UserNavbar() {
     const token = localStorage.getItem('token')
     if (!token) return undefined
     const controller = new AbortController()
-    fetch('/api/user/notifications', {
+    apiFetch('/api/user/notifications', {
       headers: { Authorization: `Bearer ${token}` },
       signal: controller.signal,
     })

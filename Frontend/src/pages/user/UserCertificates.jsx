@@ -1,3 +1,4 @@
+import { apiFetch } from '@/api';
 import { useState, useEffect } from 'react'
 import UserNavbar from '../../components/user/UserNavbar'
 import UserFooter from '../../components/user/UserFooter'
@@ -18,7 +19,7 @@ export default function UserCertificates() {
   useEffect(() => {
     const token = localStorage.getItem('token')
     if (!token) return
-    fetch('/api/user/dashboard', { headers: { 'Authorization': `Bearer ${token}` } })
+    apiFetch('/api/user/dashboard', { headers: { 'Authorization': `Bearer ${token}` } })
       .then(r => r.json())
       .then(data => {
         const list = Array.isArray(data) ? data : []
