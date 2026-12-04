@@ -19,11 +19,17 @@ const generateToken = (id) => {
 
 const sendEmail = async (email, subject, text) => {
   if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    throw new Error('Email service is not configured. Set EMAIL_USER and EMAIL_PASS.');
+    throw new Error('Gmail SMTP is not configured. Set EMAIL_USER and EMAIL_PASS on the backend service.');
   }
 
+  const port = Number(process.env.SMTP_PORT || 465);
   transporter ||= nodemailer.createTransport({
-    service: 'gmail',
+    host: 'smtp.gmail.com',
+    port,
+    secure: port === 465,
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    socketTimeout: 20000,
     auth: {
       user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_PASS,
@@ -78,12 +84,12 @@ export const registerUser = async (req, res) => {
 
     res.status(userExists ? 200 : 201).json({ message: 'Verification code sent. Please check your email.' });
   } catch (error) {
-    console.error('Registration failed:', error.message);
+    console.error('Registration failed:', error.code || error.name, error.message);
     if (error.code === 'EAUTH') {
-      return res.status(503).json({ message: 'Email sending is unavailable. Check the Gmail app password configured by the server administrator, then try again.' });
+      return res.status(503).json({ message: 'Gmail rejected the credentials. Set EMAIL_USER to the Gmail address and EMAIL_PASS to its 16-character Google app password in the backend service settings.' });
     }
-    if (error.code === 'ECONNECTION' || error.code === 'ETIMEDOUT') {
-      return res.status(503).json({ message: 'Could not connect to the email service. Please try again later.' });
+    if (error.code === 'ECONNECTION' || error.code === 'ETIMEDOUT' || error.name === 'TimeoutError' || error.name === 'AbortError') {
+      return res.status(503).json({ message: 'Gmail SMTP connection timed out. Render Free blocks SMTP; use a paid Render service for Nodemailer SMTP, then set SMTP_PORT to 465 or 587 in the backend environment.' });
     }
     res.status(500).json({ message: error.message });
   }
