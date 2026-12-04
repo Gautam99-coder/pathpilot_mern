@@ -8,6 +8,11 @@ import nodemailer from 'nodemailer';
 import otpGenerator from 'otp-generator';
 import { invalidateUserCache } from '../middleware/authMiddleware.js';
 
+const OTP_TTL_MS = 5 * 60 * 1000;
+let transporter;
+const normalizeEmail = value => typeof value === 'string' ? value.trim().toLowerCase() : '';
+const findValidOtp = (email, otp, purpose) => OTP.findOne({ email, otp, purpose, createdAt: { $gt: new Date(Date.now() - OTP_TTL_MS) } });
+
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '30d' });
 };
@@ -17,7 +22,7 @@ const sendEmail = async (email, subject, text) => {
     throw new Error('Email service is not configured. Set EMAIL_USER and EMAIL_PASS.');
   }
 
-  const transporter = nodemailer.createTransport({
+  transporter ||= nodemailer.createTransport({
     service: 'gmail',
     auth: {
       user: process.env.EMAIL_USER,
@@ -33,12 +38,24 @@ const sendEmail = async (email, subject, text) => {
   });
 };
 
+const issueOtp = async (email, purpose, subject, message) => {
+  const otp = otpGenerator.generate(6, { upperCaseAlphabets: false, specialChars: false });
+  await OTP.deleteMany({ email, purpose });
+  const record = await OTP.create({ email, otp, purpose });
+  try {
+    await sendEmail(email, subject, message(otp));
+  } catch (error) {
+    await OTP.deleteOne({ _id: record._id });
+    throw error;
+  }
+};
+
 export const registerUser = async (req, res) => {
   try {
     const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
-    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const email = normalizeEmail(req.body.email);
     const password = typeof req.body.password === 'string' ? req.body.password : '';
-    if (!name || !email || password.length < 6) {
+    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 6) {
       return res.status(400).json({ message: 'Name, valid email, and a password of at least 6 characters are required.' });
     }
 
@@ -49,12 +66,6 @@ export const registerUser = async (req, res) => {
 
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
-    const otp = otpGenerator.generate(6, { upperCaseAlphabets: false, specialChars: false });
-
-    // Deliver the OTP before creating or updating the account. A mail failure
-    // leaves the address available for another signup attempt.
-    await sendEmail(email, 'PathPilot Verification OTP', `Your OTP is: ${otp}`);
-
     if (userExists) {
       userExists.name = name;
       userExists.password = hashedPassword;
@@ -63,8 +74,7 @@ export const registerUser = async (req, res) => {
       await User.create({ name, email, password: hashedPassword });
     }
 
-    await OTP.deleteMany({ email });
-    await OTP.create({ email, otp });
+    await issueOtp(email, 'email-verification', 'PathPilot Verification OTP', otp => `Your PathPilot verification code is ${otp}. It expires in 5 minutes.`);
 
     res.status(userExists ? 200 : 201).json({ message: 'Verification code sent. Please check your email.' });
   } catch (error) {
@@ -81,8 +91,9 @@ export const registerUser = async (req, res) => {
 
 export const verifyEmail = async (req, res) => {
   try {
-    const { email, otp } = req.body;
-    const otpRecord = await OTP.findOne({ email, otp });
+    const email = normalizeEmail(req.body.email);
+    const otp = typeof req.body.otp === 'string' ? req.body.otp.trim() : '';
+    const otpRecord = await findValidOtp(email, otp, 'email-verification');
 
     if (!otpRecord) {
       return res.status(400).json({ message: 'Invalid or expired OTP' });
@@ -112,7 +123,8 @@ export const verifyEmail = async (req, res) => {
 
 export const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = normalizeEmail(req.body.email);
+    const { password } = req.body;
     const user = await User.findOne({ email });
 
     if (!user) {
@@ -143,15 +155,13 @@ export const loginUser = async (req, res) => {
 
 export const forgotPassword = async (req, res) => {
   try {
-    const { email } = req.body;
+    const email = normalizeEmail(req.body.email);
     const user = await User.findOne({ email });
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    const otp = otpGenerator.generate(6, { upperCaseAlphabets: false, specialChars: false });
-    await OTP.create({ email, otp });
-    await sendEmail(email, 'PathPilot Password Reset OTP', `Your OTP to reset password is: ${otp}`);
+    await issueOtp(email, 'password-reset', 'PathPilot Password Reset OTP', otp => `Your PathPilot password reset code is ${otp}. It expires in 5 minutes.`);
 
     res.status(200).json({ message: 'OTP sent to email' });
   } catch (error) {
@@ -161,8 +171,11 @@ export const forgotPassword = async (req, res) => {
 
 export const resetPassword = async (req, res) => {
   try {
-    const { email, otp, newPassword } = req.body;
-    const otpRecord = await OTP.findOne({ email, otp });
+    const email = normalizeEmail(req.body.email);
+    const otp = typeof req.body.otp === 'string' ? req.body.otp.trim() : '';
+    const newPassword = typeof req.body.newPassword === 'string' ? req.body.newPassword : '';
+    if (newPassword.length < 6) return res.status(400).json({ message: 'Password must be at least 6 characters.' });
+    const otpRecord = await findValidOtp(email, otp, 'password-reset');
 
     if (!otpRecord) {
       return res.status(400).json({ message: 'Invalid or expired OTP' });

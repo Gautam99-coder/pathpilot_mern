@@ -1,7 +1,6 @@
 import { apiFetch } from '@/api';
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import jsPDF from "jspdf";
 
 export default function CertificatePage() {
   const [searchParams] = useSearchParams();
@@ -24,6 +23,7 @@ export default function CertificatePage() {
   const downloadCertificate = async () => {
     try {
       setIsGenerating(true);
+      const { default: jsPDF } = await import("jspdf");
       const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();

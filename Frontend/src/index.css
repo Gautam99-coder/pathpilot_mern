@@ -271,3 +271,18 @@ body { background: var(--page-bg); color: var(--page-fg); transition: background
 @keyframes plane-flight { 0% { transform: translate3d(0, 0, 0) rotate(-12deg) scale(.65); opacity: 0; } 12% { opacity: .75; } 28% { transform: translate3d(24vw, -26px, 0) rotate(-3deg) scale(.92); } 53% { transform: translate3d(53vw, 9px, 0) rotate(8deg) scale(.78); opacity: .6; } 76% { transform: translate3d(80vw, -18px, 0) rotate(1deg) scale(.56); } 100% { transform: translate3d(112vw, 15px, 0) rotate(20deg) scale(.4); opacity: 0; } }
 @media (max-width: 640px) { .intro-route { width: 110vw; } .intro-planes i:nth-child(2n) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pathpilot-intro, .intro-brand, .intro-route path, .intro-planes, .intro-particles i, .intro-progress span { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } .pathpilot-intro { animation-delay: 350ms !important; } .intro-brand { opacity: 1; } }
+
+/* Responsive safety defaults. Layouts should use breakpoint utilities so mobile
+   rules do not silently override tablet and desktop grids. */
+*, *::before, *::after { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; }
+body { min-width: 320px; max-width: 100%; }
+#root, main, section, header, footer { min-width: 0; }
+img, video, canvas, svg { max-width: 100%; }
+label { overflow-wrap: anywhere; }
+input, textarea, select { min-width: 0; }
+table { max-width: 100%; }
+@media (max-width: 640px) {
+  .theme-toggle { right: .75rem; bottom: 5rem; }
+  .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+}
