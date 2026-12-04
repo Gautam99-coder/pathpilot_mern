@@ -44,8 +44,8 @@ export default function UserAbout() {
       <section className="bg-gray-900 text-white py-28 text-center">
         <h2 className="text-4xl font-bold mb-10">Your Tech Journey Starts Now 🚀</h2>
         <div className="flex justify-center gap-6 flex-wrap">
-          <Link to="/user/career-paths" className="bg-primary hover:bg-primary-dark text-white px-10 py-5 rounded-2xl font-bold shadow-xl transition-all">Explore Paths</Link>
-          <Link to="/user/contact" className="bg-white/10 hover:bg-white/20 border border-white/20 px-10 py-5 rounded-2xl font-bold">Contact Us</Link>
+          <Link to="/workspace/career-paths" className="bg-primary hover:bg-primary-dark text-white px-10 py-5 rounded-2xl font-bold shadow-xl transition-all">Explore Paths</Link>
+          <Link to="/workspace/contact" className="bg-white/10 hover:bg-white/20 border border-white/20 px-10 py-5 rounded-2xl font-bold">Contact Us</Link>
         </div>
       </section>
       <UserFooter />

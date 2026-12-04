@@ -3,10 +3,10 @@ import { Link, NavLink } from 'react-router-dom'
 import BrandLogo from '../shared/BrandLogo'
 
 const navigation = [
-  { to: '/guest/career-paths', label: 'Explore paths' },
-  { to: '/guest/features', label: 'Features' },
-  { to: '/guest/resources', label: 'Resources' },
-  { to: '/guest/about', label: 'About' },
+  { to: '/career-paths', label: 'Explore paths' },
+  { to: '/features', label: 'Features' },
+  { to: '/resources', label: 'Resources' },
+  { to: '/about', label: 'About' },
 ]
 
 export default function GuestNavbar() {
@@ -15,7 +15,7 @@ export default function GuestNavbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-neutral-border bg-[var(--page-card)]/90 text-[var(--page-fg)] backdrop-blur-xl">
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3 md:px-10 lg:px-12" aria-label="Main navigation">
-        <Link to="/guest/home" className="flex items-center gap-2.5" aria-label="PathPilot home">
+        <Link to="/" className="flex items-center gap-2.5" aria-label="PathPilot home">
           <BrandLogo textClassName="text-lg" />
         </Link>
 

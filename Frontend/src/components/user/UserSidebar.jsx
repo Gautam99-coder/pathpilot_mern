@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import logoMark from '../../assets/log_pathpilot.jpeg'
+import UserLogoutButton from './UserLogoutButton'
 
 export default function UserSidebar() {
   const location = useLocation();
@@ -16,9 +17,9 @@ export default function UserSidebar() {
   const navItems = (
     <>
       <Link
-        to="/user/home"
+        to="/workspace/home"
         title="Dashboard"
-        className={linkClass(currentUri === "/user/home")}
+        className={linkClass(currentUri === "/workspace/home")}
         onClick={() => setMobileOpen(false)}
       >
         <span className="material-icons-round text-xl flex-shrink-0">dashboard</span>
@@ -26,7 +27,7 @@ export default function UserSidebar() {
       </Link>
 
       <Link
-        to="/user/career-mgmt"
+        to="/workspace/career-mgmt"
         title="Career roadmap"
         className={linkClass(currentUri.includes("career-mgmt"))}
         onClick={() => setMobileOpen(false)}
@@ -36,7 +37,7 @@ export default function UserSidebar() {
       </Link>
 
       <Link
-        to="/user/certificates"
+        to="/workspace/certificates"
         title="Certificates"
         className={linkClass(currentUri.includes("certificates"))}
         onClick={() => setMobileOpen(false)}
@@ -46,7 +47,7 @@ export default function UserSidebar() {
       </Link>
 
       <Link
-        to="/user/settings"
+        to="/workspace/settings"
         title="Settings"
         className={linkClass(currentUri.includes("settings"))}
         onClick={() => setMobileOpen(false)}
@@ -94,7 +95,7 @@ export default function UserSidebar() {
 
         <div className="space-y-1 border-t border-neutral-border pt-3">
           <Link
-            to="/user/home"
+            to="/workspace/home"
             title="Back Home"
             className="flex items-center gap-3 px-3 py-3 text-sm font-bold text-gray-400 hover:text-primary transition"
             onClick={() => setMobileOpen(false)}
@@ -102,20 +103,14 @@ export default function UserSidebar() {
             <span className="material-icons-round text-xl flex-shrink-0">arrow_back</span>
             <span className="whitespace-nowrap">Back Home</span>
           </Link>
-          <Link
-            to="/login"
+          <UserLogoutButton
             title="Logout"
-            onClick={() => {
-              localStorage.removeItem('token');
-              localStorage.removeItem('userRole');
-              localStorage.removeItem('userName');
-              sessionStorage.clear();
-            }}
+            onLogout={() => setMobileOpen(false)}
             className="flex items-center gap-3 px-3 py-3 text-sm font-bold text-gray-400 hover:text-red-500 transition"
           >
             <span className="material-icons-round text-xl flex-shrink-0">logout</span>
             <span className="whitespace-nowrap">Logout</span>
-          </Link>
+          </UserLogoutButton>
         </div>
       </aside>
 
@@ -132,27 +127,20 @@ export default function UserSidebar() {
 
         <div className="space-y-1 border-t border-neutral-border pt-3">
           <Link
-            to="/user/home"
+            to="/workspace/home"
             title="Back Home"
             className="flex items-center gap-3 px-3 py-3 text-sm font-bold text-gray-400 hover:text-primary transition"
           >
             <span className="material-icons-round text-xl flex-shrink-0">arrow_back</span>
             <span className="whitespace-nowrap">Back Home</span>
           </Link>
-          <Link
-            to="/login"
+          <UserLogoutButton
             title="Logout"
-            onClick={() => {
-              localStorage.removeItem('token');
-              localStorage.removeItem('userRole');
-              localStorage.removeItem('userName');
-              sessionStorage.clear();
-            }}
             className="flex items-center gap-3 px-3 py-3 text-sm font-bold text-gray-400 hover:text-red-500 transition"
           >
             <span className="material-icons-round text-xl flex-shrink-0">logout</span>
             <span className="whitespace-nowrap">Logout</span>
-          </Link>
+          </UserLogoutButton>
         </div>
       </aside>
     </>

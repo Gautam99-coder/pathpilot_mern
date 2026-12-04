@@ -37,7 +37,7 @@ export default function Login() {
       localStorage.setItem('userRole', data.role)
       if (rememberEmail) localStorage.setItem('rememberedEmail', email.trim())
       else localStorage.removeItem('rememberedEmail')
-      window.location.assign(data.role === 'admin' ? '/admin/dashboard' : '/user/home')
+      window.location.assign(data.role === 'admin' ? '/admin/dashboard' : '/workspace/home')
     } catch {
       setErrors({ form: 'Could not connect to PathPilot. Check your connection and try again.' })
     } finally {

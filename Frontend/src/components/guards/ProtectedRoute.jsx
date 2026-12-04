@@ -14,7 +14,7 @@ export default function ProtectedRoute({ requiredRole }) {
   }
 
   if (requiredRole && role !== requiredRole) {
-    return <Navigate to={role === 'admin' ? '/admin/dashboard' : '/user/home'} replace />
+    return <Navigate to={role === 'admin' ? '/admin/dashboard' : '/workspace/home'} replace />
   }
 
   return <Outlet />

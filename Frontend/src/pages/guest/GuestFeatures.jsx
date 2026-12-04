@@ -7,8 +7,8 @@ import featuresVideo from '../../assets/PathPilot_promotional_video_prod.mp4'
 import featuresPoster from '../../assets/pathpilot-features-poster.jpg'
 
 const featureList = [
-  { number: '01', icon: 'alt_route', title: 'Career roadmaps', copy: 'Explore published career paths and see the learning stages, skills, and resources attached to each one.', detail: 'Browse paths', to: '/guest/career-paths' },
-  { number: '02', icon: 'menu_book', title: 'Learn in focused stages', copy: 'Open course phases, read the learning material, and follow links selected for that part of the journey.', detail: 'Explore learning paths', to: '/guest/career-paths' },
+  { number: '01', icon: 'alt_route', title: 'Career roadmaps', copy: 'Explore published career paths and see the learning stages, skills, and resources attached to each one.', detail: 'Browse paths', to: '/career-paths' },
+  { number: '02', icon: 'menu_book', title: 'Learn in focused stages', copy: 'Open course phases, read the learning material, and follow links selected for that part of the journey.', detail: 'Explore learning paths', to: '/career-paths' },
   { number: '03', icon: 'query_stats', title: 'Track progress and results', copy: 'Enroll in a path, mark phases complete, take quizzes, and see your progress and certificate eligibility.', detail: 'Sign in to continue', to: '/login' },
 ]
 
@@ -23,7 +23,7 @@ export default function GuestFeatures() {
             <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[.2em] text-violet-200"><span className="h-px w-9 bg-fuchsia-400" />Built for a clearer next step</p>
             <h1 className="mt-5 max-w-4xl text-5xl font-semibold leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl">A learning journey you can actually follow.</h1>
             <p className="mt-6 max-w-2xl text-base leading-7 text-white/70 sm:text-lg">PathPilot brings career routes, learning material, quizzes, and progress into one place, so you can focus on the next useful step.</p>
-            <Link to="/guest/career-paths" className="btn-primary mt-8">Explore career paths <span aria-hidden="true">→</span></Link>
+            <Link to="/career-paths" className="btn-primary mt-8">Explore career paths <span aria-hidden="true">→</span></Link>
           </div>
         </header>
 
@@ -61,7 +61,7 @@ export default function GuestFeatures() {
         <section className="mx-auto max-w-7xl px-6 py-14 md:px-10 md:py-20 lg:px-12">
           <div className="grid gap-8 rounded-3xl bg-gradient-to-br from-[#0b1020] to-[#21114b] p-7 text-white sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center lg:p-12">
             <div><p className="text-xs font-bold uppercase tracking-[.18em] text-violet-200">Start with one next step</p><h2 className="mt-3 text-3xl font-semibold">Your path can begin today.</h2><p className="mt-3 max-w-xl text-sm leading-6 text-white/70">Browse the paths currently published in PathPilot and choose a direction that feels right for you.</p></div>
-            <Link to="/guest/career-paths" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-[#28125f] transition hover:bg-violet-100">Browse paths <span aria-hidden="true">→</span></Link>
+            <Link to="/career-paths" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-[#28125f] transition hover:bg-violet-100">Browse paths <span aria-hidden="true">→</span></Link>
           </div>
         </section>
       </main>

@@ -81,7 +81,7 @@ export default function Register() {
       localStorage.setItem('userName', data.name)
       localStorage.setItem('userEmail', data.email)
       localStorage.setItem('userRole', data.role || 'user')
-      window.location.assign('/user/home')
+      window.location.assign('/workspace/home')
     } catch {
       setErrors({ form: 'Could not connect to PathPilot. Try again.' })
     } finally {

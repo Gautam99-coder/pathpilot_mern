@@ -178,7 +178,7 @@ export default function UserQuiz() {
 
             <div className="flex gap-4 justify-center">
               <button
-                onClick={() => navigate(`/user/progress/${pathId}`)}
+                onClick={() => navigate(`/workspace/progress/${pathId}`)}
                 className="bg-green-600 text-white px-6 py-3 rounded-xl font-bold"
               >
                 Back to Progress

@@ -56,7 +56,7 @@ export default function GuestHome() {
               <p className="mt-7 max-w-xl text-base leading-7 text-white/80 sm:text-lg">
                 Learn, build, and grow with focused roadmaps, practical learning materials, and progress you can see.
               </p>
-              <form action="/guest/career-paths" className="mt-8 flex max-w-xl flex-col gap-2 rounded-2xl border border-white/25 bg-white p-2 shadow-xl sm:flex-row">
+              <form action="/career-paths" className="mt-8 flex max-w-xl flex-col gap-2 rounded-2xl border border-white/25 bg-white p-2 shadow-xl sm:flex-row">
                 <label className="flex min-w-0 flex-1 items-center gap-3 px-3">
                   <span className="material-icons-round text-xl text-neutral-text-subtle" aria-hidden="true">search</span>
                   <input name="q" className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none placeholder:text-neutral-text-subtle" placeholder="What would you like to become?" aria-label="Career goal" />
@@ -64,8 +64,8 @@ export default function GuestHome() {
                 <button className="rounded bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark" type="submit">Find my path <span aria-hidden="true">→</span></button>
               </form>
               <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
-                <Link className="text-violet-200 hover:text-white hover:underline" to="/guest/career-paths">Explore roadmaps <span aria-hidden="true">↗</span></Link>
-                <Link className="text-white/75 hover:text-white" to="/guest/features">Explore how it works <span aria-hidden="true">↗</span></Link>
+                <Link className="text-violet-200 hover:text-white hover:underline" to="/career-paths">Explore roadmaps <span aria-hidden="true">↗</span></Link>
+                <Link className="text-white/75 hover:text-white" to="/features">Explore how it works <span aria-hidden="true">↗</span></Link>
               </div>
               <p className="mt-4 text-xs font-medium tracking-wide text-white/65">A clear next step for the future you want.</p>
             </div>
@@ -99,11 +99,11 @@ export default function GuestHome() {
         <Reveal><section className="mx-auto max-w-7xl px-6 py-16 md:px-10 md:py-20 lg:px-12">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-clay">Choose a direction</p><h2 className="mt-2 text-3xl font-medium sm:text-4xl">Popular career paths</h2><p className="mt-2 text-sm text-neutral-text-subtle">Explore a starting point. Your roadmap can change as you do.</p></div>
-            <Link className="text-sm font-semibold text-primary hover:underline" to="/guest/career-paths">View all roadmaps <span aria-hidden="true">→</span></Link>
+            <Link className="text-sm font-semibold text-primary hover:underline" to="/career-paths">View all roadmaps <span aria-hidden="true">→</span></Link>
           </div>
           {loading ? <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Loading career roadmaps" aria-busy="true">{[0, 1, 2, 3].map(index => <div key={index} className="border border-neutral-border bg-white p-4"><div className="skeleton h-32"/><div className="skeleton mt-4 h-5 w-2/3"/><div className="skeleton mt-3 h-4 w-1/2"/></div>)}</div> : error ? <div className="mt-8 border border-neutral-border bg-white p-6" role="alert"><p className="text-sm text-neutral-text-subtle">{error}</p><button type="button" onClick={retryPaths} className="mt-3 text-sm font-semibold text-primary hover:underline">Try again</button></div> : paths.length ? <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {paths.slice(0, 4).map((path, index) => (
-              <Link to={path._id ? `/guest/roadmap/${path._id}` : '/guest/career-paths'} key={path._id || path.title} className="path-card group border border-neutral-border bg-white">
+              <Link to={path._id ? `/roadmap/${path._id}` : '/career-paths'} key={path._id || path.title} className="path-card group border border-neutral-border bg-white">
                 <div className="flex h-36 items-center justify-center overflow-hidden bg-sage/40 p-3">{path.image ? <img src={path.image} alt="" className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105" loading="lazy" /> : <span className="material-icons-round text-4xl text-primary/60" aria-hidden="true">alt_route</span>}</div>
                 <div className="p-5"><div className="flex items-center justify-between gap-2"><span className="text-[10px] font-semibold uppercase tracking-[.14em] text-clay">{path.category || 'Career path'}</span><span className="text-xs text-neutral-text-subtle">0{index + 1}</span></div><h3 className="mt-2 text-xl font-medium leading-tight">{path.title}</h3><p className="mt-3 text-xs text-neutral-text-subtle">{path.phases?.length ? `${path.phases.length} learning stages` : 'Explore this career route'}</p><span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">Explore route <span aria-hidden="true">→</span></span></div>
               </Link>
@@ -113,13 +113,13 @@ export default function GuestHome() {
 
         <Reveal><section className="border-y border-neutral-border bg-white">
           <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:px-10 lg:grid-cols-[.7fr_1.3fr] lg:px-12 lg:py-16">
-            <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-clay">Shared knowledge, stronger journeys</p><h2 className="mt-3 max-w-sm text-3xl font-medium sm:text-4xl">A place for knowledge worth passing on.</h2><p className="mt-4 max-w-md text-sm leading-6 text-neutral-text-subtle">Explore the kinds of notes, project work, and references learners can collect in one shared library.</p><Link to="/guest/resources" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">Visit the library <span aria-hidden="true">→</span></Link></div>
+            <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-clay">Shared knowledge, stronger journeys</p><h2 className="mt-3 max-w-sm text-3xl font-medium sm:text-4xl">A place for knowledge worth passing on.</h2><p className="mt-4 max-w-md text-sm leading-6 text-neutral-text-subtle">Explore the kinds of notes, project work, and references learners can collect in one shared library.</p><Link to="/resources" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">Visit the library <span aria-hidden="true">→</span></Link></div>
             <div className="border-y border-neutral-border">
               {[
                 ['PDF NOTES', 'Study guides and revision notes'],
                 ['PROJECTS', 'Reports, code, and work in progress'],
                 ['REFERENCES', 'External tutorials and useful links'],
-              ].map(([kind, title]) => <Link to="/guest/resources" key={kind} className="group flex items-center justify-between gap-3 border-b border-neutral-border py-5 last:border-0"><div><p className="text-[10px] font-semibold tracking-[.16em] text-clay">{kind}</p><h3 className="mt-1 text-lg font-medium group-hover:text-primary">{title}</h3></div><span className="text-sm text-neutral-text-subtle" aria-hidden="true">↗</span></Link>)}
+              ].map(([kind, title]) => <Link to="/resources" key={kind} className="group flex items-center justify-between gap-3 border-b border-neutral-border py-5 last:border-0"><div><p className="text-[10px] font-semibold tracking-[.16em] text-clay">{kind}</p><h3 className="mt-1 text-lg font-medium group-hover:text-primary">{title}</h3></div><span className="text-sm text-neutral-text-subtle" aria-hidden="true">↗</span></Link>)}
             </div>
           </div>
         </section></Reveal>

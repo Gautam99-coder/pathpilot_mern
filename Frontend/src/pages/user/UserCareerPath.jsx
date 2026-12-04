@@ -106,7 +106,7 @@ return (
                     {item.phases ? `${item.phases.length} Phases` : '0 Phases'}
                   </span>
                   <Link
-                    to={`/user/course/${item._id}`}
+                    to={`/workspace/course/${item._id}`}
                     className="text-primary font-semibold"
                   >
                     View →

@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 
 // Auth
 import Login from './pages/auth/Login'
@@ -15,6 +15,7 @@ import PublicRoute from './components/guards/PublicRoute'
 import NotFound from './pages/NotFound'
 import PathPilotIntro from './components/shared/PathPilotIntro'
 import ThemeToggle from './components/shared/ThemeToggle'
+import LegacyRouteRedirect from './components/shared/LegacyRouteRedirect'
 
 function AppRoutes() {
   const { pathname } = useLocation()
@@ -25,9 +26,6 @@ function AppRoutes() {
       <ThemeToggle />
       <div key={pathname} className="route-transition">
         <Routes>
-
-        {/* Redirect */}
-        <Route path="/" element={<Navigate to="/guest/home" replace />} />
 
         {/* Auth */}
         <Route element={<PublicRoute />}>
@@ -41,6 +39,10 @@ function AppRoutes() {
         {guestRoutes}
         {userRoutes}
         {adminRoutes}
+
+        {/* Keep old shared links working while hiding role names in new URLs. */}
+        <Route path="/guest/*" element={<LegacyRouteRedirect />} />
+        <Route path="/user/*" element={<LegacyRouteRedirect />} />
 
         {/* 404 */}
         <Route path="*" element={<NotFound />} />

@@ -78,7 +78,7 @@ export default function ModulePage() {
         {/* HEADER */}
         <div className="mb-8">
           <button
-            onClick={() => navigate(`/user/progress/${pathId}`)}
+            onClick={() => navigate(`/workspace/progress/${pathId}`)}
             className="text-sm text-gray-500 hover:text-green-600 mb-3"
           >
             ← Back to Roadmap
@@ -161,13 +161,13 @@ export default function ModulePage() {
 
         <div className="flex justify-between mt-8">
           <button
-            onClick={() => navigate(`/user/progress/${pathId}`)}
+            onClick={() => navigate(`/workspace/progress/${pathId}`)}
             className="px-6 py-3 bg-white border rounded-xl"
           >
             ← Back
           </button>
           <button
-            onClick={() => navigate(`/user/quiz?title=${encodeURIComponent(title)}&pathId=${pathId}&phaseIndex=${phaseIndex}`)}
+            onClick={() => navigate(`/workspace/quiz?title=${encodeURIComponent(title)}&pathId=${pathId}&phaseIndex=${phaseIndex}`)}
             className="px-8 py-3 bg-green-600 text-white rounded-xl font-bold hover:bg-green-700"
           >
             Take Quiz →

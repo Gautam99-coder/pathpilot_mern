@@ -72,7 +72,7 @@ export default function UserEnroll() {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
-          navigate(`/user/progress/${enrollPathId}`);
+          navigate(`/workspace/progress/${enrollPathId}`);
         } else {
           const data = await res.json();
           setErrors({ name: data.message });

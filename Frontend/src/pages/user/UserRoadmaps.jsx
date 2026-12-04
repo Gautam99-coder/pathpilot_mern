@@ -43,7 +43,7 @@ export default function UserRoadmaps() {
               <p className="text-gray-500 text-sm font-medium mt-1">Track your enrolled courses and progress.</p>
             </div>
             <Link
-              to="/user/career-paths"
+              to="/workspace/career-paths"
               className="px-8 py-3.5 bg-primary text-white rounded-2xl flex items-center gap-2 hover:bg-primary-dark transition shadow-lg shadow-primary/20 font-bold active:scale-95"
             >
               <span className="material-icons-round">explore</span>
@@ -116,7 +116,7 @@ export default function UserRoadmaps() {
                     {/* ACTIONS */}
                     <div className="flex items-center gap-3">
                       <Link
-                        to={`/user/progress/${path?._id}`}
+                        to={`/workspace/progress/${path?._id}`}
                         className="px-5 py-2.5 bg-green-50 text-primary rounded-xl font-bold text-sm hover:bg-primary hover:text-white transition-all"
                       >
                         {enroll.progress === 100 ? 'View' : 'Continue'}
@@ -134,7 +134,7 @@ export default function UserRoadmaps() {
                 <p className="text-gray-300 text-sm mt-2 mb-8 max-w-xs mx-auto">
                   Start learning by enrolling in a career path.
                 </p>
-                <Link to="/user/career-paths" className="text-primary font-bold hover:underline">
+                <Link to="/workspace/career-paths" className="text-primary font-bold hover:underline">
                   Browse Career Paths →
                 </Link>
               </div>

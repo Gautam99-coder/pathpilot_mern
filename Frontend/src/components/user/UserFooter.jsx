@@ -2,11 +2,11 @@ import { Link } from 'react-router-dom'
 import BrandLogo from '../shared/BrandLogo'
 
 const links = [
-  { to: '/user/career-paths', label: 'Explore paths' },
-  { to: '/user/features', label: 'Courses' },
-  { to: '/user/resources', label: 'Resources' },
-  { to: '/user/certificates', label: 'Certificates' },
-  { to: '/user/contact', label: 'Contact' },
+  { to: '/workspace/career-paths', label: 'Explore paths' },
+  { to: '/workspace/features', label: 'Courses' },
+  { to: '/workspace/resources', label: 'Resources' },
+  { to: '/workspace/certificates', label: 'Certificates' },
+  { to: '/workspace/contact', label: 'Contact' },
 ]
 
 export default function UserFooter() {
@@ -14,7 +14,7 @@ export default function UserFooter() {
     <footer className="mt-auto border-t border-white/10 bg-[#0b1020] text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-12 md:grid-cols-[1fr_auto] md:items-end md:px-10 lg:px-12">
         <div>
-          <Link to="/user/home" className="inline-flex items-center"><BrandLogo textClassName="text-lg text-white" tagline /></Link>
+          <Link to="/workspace/home" className="inline-flex items-center"><BrandLogo textClassName="text-lg text-white" tagline /></Link>
           <p className="mt-4 max-w-md text-sm leading-6 text-white/65">A clear way to find your direction, build practical skills, and see how far you have come.</p>
         </div>
         <nav aria-label="Learner footer navigation" className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/70">

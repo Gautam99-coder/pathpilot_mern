@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import BrandLogo from './BrandLogo'
 import authPoster from '../../assets/pathpilot-home-poster.jpg'
 
-export default function AuthLayout({ children, backTo = '/guest/home', backLabel = 'Back to home', heading, description, visualHeading = 'Your next chapter starts here.', visualDescription = 'Choose a direction, build practical skills, and make progress at your own pace.' }) {
+export default function AuthLayout({ children, backTo = '/', backLabel = 'Back to home', heading, description, visualHeading = 'Your next chapter starts here.', visualDescription = 'Choose a direction, build practical skills, and make progress at your own pace.' }) {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-950">
       <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-10">

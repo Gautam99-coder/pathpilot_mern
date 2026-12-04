@@ -19,7 +19,7 @@ export default function ForgotPassword() {
 
   const token = localStorage.getItem('token')
   const role = localStorage.getItem('userRole')
-  const backPath = token ? (role === 'admin' ? '/admin/settings' : '/user/settings') : '/login'
+  const backPath = token ? (role === 'admin' ? '/admin/settings' : '/workspace/settings') : '/login'
   const backLabel = token ? 'Back to settings' : 'Back to sign in'
 
   useEffect(() => {

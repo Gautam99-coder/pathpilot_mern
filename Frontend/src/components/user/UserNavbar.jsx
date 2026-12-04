@@ -2,13 +2,14 @@ import { apiFetch } from '@/api';
 import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import BrandLogo from '../shared/BrandLogo'
+import UserLogoutButton from './UserLogoutButton'
 
 const links = [
-  { to: '/user/home', label: 'Dashboard' },
-  { to: '/user/career-mgmt', label: 'My roadmap' },
-  { to: '/user/features', label: 'Courses' },
-  { to: '/user/resources', label: 'Resources' },
-  { to: '/user/certificates', label: 'Certificates' },
+  { to: '/workspace/home', label: 'Dashboard' },
+  { to: '/workspace/career-mgmt', label: 'My roadmap' },
+  { to: '/workspace/features', label: 'Courses' },
+  { to: '/workspace/resources', label: 'Resources' },
+  { to: '/workspace/certificates', label: 'Certificates' },
 ]
 
 export default function UserNavbar() {
@@ -49,7 +50,7 @@ export default function UserNavbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-neutral-border bg-[var(--page-card)]/90 text-[var(--page-fg)] backdrop-blur-xl">
       <nav className="mx-auto flex max-w-full items-center justify-between gap-4 px-4 py-3 sm:px-6 md:px-8" aria-label="Workspace navigation">
-        <Link to="/user/home" className="flex shrink-0 items-center gap-2.5" aria-label="PathPilot dashboard">
+        <Link to="/workspace/home" className="flex shrink-0 items-center gap-2.5" aria-label="PathPilot dashboard">
           <BrandLogo textClassName="text-lg" />
         </Link>
 
@@ -146,7 +147,7 @@ export default function UserNavbar() {
 
           {/* Avatar */}
           <Link
-            to="/user/profile"
+            to="/workspace/profile"
             className="flex h-9 w-9 items-center justify-center overflow-hidden border border-neutral-border bg-sage text-xs font-semibold text-primary"
             aria-label={`Profile: ${userName}`}
           >
@@ -184,12 +185,18 @@ export default function UserNavbar() {
               </NavLink>
             ))}
             <Link
-              to="/user/profile"
+              to="/workspace/profile"
               onClick={() => setMenuOpen(false)}
               className="py-3 text-sm text-neutral-text-subtle"
             >
               Profile and settings
             </Link>
+            <UserLogoutButton
+              onLogout={() => setMenuOpen(false)}
+              className="border-t border-neutral-border py-3 text-left text-sm font-semibold text-rose-600"
+            >
+              Sign out
+            </UserLogoutButton>
           </nav>
         </div>
       )}

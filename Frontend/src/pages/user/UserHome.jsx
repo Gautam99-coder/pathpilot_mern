@@ -61,13 +61,13 @@ export default function UserHome() {
             <h1 className="mt-2 text-4xl font-medium sm:text-5xl">Welcome back, {userName}.</h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-neutral-text-subtle">Pick up where you left off, or choose a new direction for your next chapter.</p>
           </div>
-          <Link to="/user/career-paths" className="inline-flex items-center justify-center gap-2 self-start bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark sm:self-auto">Explore roadmaps <span aria-hidden="true">→</span></Link>
+          <Link to="/workspace/career-paths" className="inline-flex items-center justify-center gap-2 self-start bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark sm:self-auto">Explore roadmaps <span aria-hidden="true">→</span></Link>
         </header>
 
         <section className="py-9" aria-labelledby="learning-heading">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-clay">Your progress</p><h2 id="learning-heading" className="mt-2 text-2xl font-medium">Continue learning</h2></div>
-            <Link to="/user/career-mgmt" className="text-sm font-semibold text-primary hover:underline">All roadmaps <span aria-hidden="true">→</span></Link>
+            <Link to="/workspace/career-mgmt" className="text-sm font-semibold text-primary hover:underline">All roadmaps <span aria-hidden="true">→</span></Link>
           </div>
 
           {loading ? <LoadingRoadmaps /> : error ? (
@@ -79,7 +79,7 @@ export default function UserHome() {
           ) : enrollments.length === 0 ? (
             <div className="grid gap-6 border border-neutral-border bg-white p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-8">
               <div><p className="text-sm font-semibold">Your learning map starts with one choice.</p><p className="mt-2 max-w-xl text-sm leading-6 text-neutral-text-subtle">Explore the available career roadmaps and choose a sequence of skills that fits your goals.</p></div>
-              <Link to="/user/career-paths" className="inline-flex items-center justify-center gap-2 border border-primary px-4 py-3 text-sm font-semibold text-primary transition hover:bg-sage/40">Browse career paths <span aria-hidden="true">→</span></Link>
+              <Link to="/workspace/career-paths" className="inline-flex items-center justify-center gap-2 border border-primary px-4 py-3 text-sm font-semibold text-primary transition hover:bg-sage/40">Browse career paths <span aria-hidden="true">→</span></Link>
             </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
@@ -91,7 +91,7 @@ export default function UserHome() {
                 const progress = phases.length ? Math.round(completedCount / phases.length * 100) : Number(enrollment.progress || 0)
                 const nextPhase = phases.find(phase => !enrollment.completedPhases?.includes(phase._id))
                 return (
-                  <Link key={enrollment._id || path._id || index} to={`/user/progress/${path._id}`} className="group border border-neutral-border bg-white p-6 transition-colors hover:border-primary/50">
+                  <Link key={enrollment._id || path._id || index} to={`/workspace/progress/${path._id}`} className="group border border-neutral-border bg-white p-6 transition-colors hover:border-primary/50">
                     <div className="flex items-start justify-between gap-4">
                       <div><p className="text-[10px] font-semibold uppercase tracking-[.14em] text-clay">{path.category || 'Career roadmap'}</p><h3 className="mt-2 text-2xl font-medium group-hover:text-primary">{path.title}</h3></div>
                       <span className="material-icons-round text-2xl text-primary" aria-hidden="true">alt_route</span>
@@ -111,9 +111,9 @@ export default function UserHome() {
           <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-clay">Keep exploring</p><h2 className="mt-2 text-2xl font-medium">Build momentum one step at a time.</h2><p className="mt-3 max-w-md text-sm leading-6 text-neutral-text-subtle">Your roadmap progress is saved as you complete milestones. Return to your map whenever you’re ready for the next one.</p></div>
           <div className="divide-y divide-neutral-border border-y border-neutral-border">
             {[
-              { to: '/user/career-paths', icon: 'alt_route', title: 'Career roadmaps', description: 'Compare available learning routes.' },
-              { to: '/user/resources', icon: 'library_books', title: 'Learning resources', description: 'Browse the current resource library.' },
-              { to: '/user/certificates', icon: 'verified', title: 'Certificates', description: 'View certificates linked to your learning.' },
+              { to: '/workspace/career-paths', icon: 'alt_route', title: 'Career roadmaps', description: 'Compare available learning routes.' },
+              { to: '/workspace/resources', icon: 'library_books', title: 'Learning resources', description: 'Browse the current resource library.' },
+              { to: '/workspace/certificates', icon: 'verified', title: 'Certificates', description: 'View certificates linked to your learning.' },
             ].map(item => <Link key={item.to} to={item.to} className="group flex items-center gap-4 py-4"><span className="material-icons-round text-xl text-primary" aria-hidden="true">{item.icon}</span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold group-hover:text-primary">{item.title}</span><span className="mt-1 block text-xs text-neutral-text-subtle">{item.description}</span></span><span className="text-neutral-text-subtle transition-transform group-hover:translate-x-1" aria-hidden="true">→</span></Link>)}
           </div>
         </section>

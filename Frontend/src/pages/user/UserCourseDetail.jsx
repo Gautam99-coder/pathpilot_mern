@@ -67,14 +67,14 @@ export default function UserCourseDetail() {
           <div className="ml-6 flex-shrink-0">
             {!isEnrolled ? (
               <button
-                onClick={() => navigate(`/user/enroll/${id}`)}
+                onClick={() => navigate(`/workspace/enroll/${id}`)}
                 className="bg-green-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-green-700 transition"
               >
                 Enroll Now
               </button>
             ) : (
               <button
-                onClick={() => navigate(`/user/progress/${id}`)}
+                onClick={() => navigate(`/workspace/progress/${id}`)}
                 className="bg-green-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-green-700 transition"
               >
                 Continue Learning →
@@ -91,7 +91,7 @@ export default function UserCourseDetail() {
           <div
             key={index}
             className={`p-6 rounded-xl border transition bg-white ${!isEnrolled ? 'opacity-80' : 'hover:shadow-md cursor-pointer'}`}
-            onClick={() => isEnrolled && navigate(`/user/progress/${id}`)}
+            onClick={() => isEnrolled && navigate(`/workspace/progress/${id}`)}
           >
             <div className="flex items-center justify-between">
               <div>
@@ -113,7 +113,7 @@ export default function UserCourseDetail() {
           <div className="bg-green-50 border border-green-100 rounded-xl p-6 text-center">
             <p className="text-green-700 font-semibold mb-3">Enroll to unlock all phases and start learning!</p>
             <button
-              onClick={() => navigate(`/user/enroll/${id}`)}
+              onClick={() => navigate(`/workspace/enroll/${id}`)}
               className="bg-green-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-green-700 transition"
             >
               Enroll Now — Free

@@ -26,7 +26,7 @@ export default function ResourceLibraryPage({ authenticated = false }) {
             <p className="mt-6 text-xs font-semibold uppercase tracking-[.16em] text-clay">Collection status</p>
             <h2 id="library-state-heading" className="mt-2 text-2xl font-medium">No shared resources yet.</h2>
             <p className="mt-3 max-w-lg text-sm leading-6 text-neutral-text-subtle">This collection brings study material and useful learning links together. There aren’t any resources available to browse yet.</p>
-            <Link to={authenticated ? '/user/career-paths' : '/guest/career-paths'} className="mt-6 inline-flex items-center gap-2 border border-primary px-4 py-3 text-sm font-semibold text-primary transition hover:bg-sage/40">Explore career roadmaps <span aria-hidden="true">→</span></Link>
+            <Link to={authenticated ? '/workspace/career-paths' : '/career-paths'} className="mt-6 inline-flex items-center gap-2 border border-primary px-4 py-3 text-sm font-semibold text-primary transition hover:bg-sage/40">Explore career roadmaps <span aria-hidden="true">→</span></Link>
           </section>
 
           <aside className="h-fit border border-neutral-border bg-white p-5">

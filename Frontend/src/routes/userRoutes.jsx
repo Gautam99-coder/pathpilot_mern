@@ -27,26 +27,26 @@ export const userRoutes = (
   <Route element={<ProtectedRoute requiredRole="user" />}>
     {/* All user pages share the sidebar layout */}
     <Route element={<UserLayoutRoute />}>
-      <Route path="/user/home" element={<UserHome />} />
-      <Route path="/user/profile" element={<UserProfile />} />
-      <Route path="/user/career-paths" element={<UserCareerPath />} />
-      <Route path="/user/features" element={<UserFeatures />} />
-      <Route path="/user/resources" element={<UserResources />} />
-      <Route path="/user/about" element={<UserAbout />} />
-      <Route path="/user/contact" element={<UserContact />} />
-      <Route path="/user/course/:id" element={<UserCourseDetail />} />
-      <Route path="/user/enroll/:id" element={<UserEnroll />} />
-      <Route path="/user/enrolluser" element={<UserEnroll />} />
-      <Route path="/user/certificates" element={<UserCertificates />} />
-      <Route path="/user/progress/:id" element={<UserProgress />} />
-      <Route path="/user/settings" element={<UserSettings />} />
-      <Route path="/user/career-mgmt" element={<UserRoadmaps />} />
-      <Route path="/user/edit-path/:id" element={<UserEditPath />} />
-      <Route path="/user/course/:title/learn" element={<UserCourse />} />
-      <Route path="/user/module" element={<UserModule />} />
-      <Route path="/user/quiz" element={<UserQuiz />} />
+      <Route path="/workspace/home" element={<UserHome />} />
+      <Route path="/workspace/profile" element={<UserProfile />} />
+      <Route path="/workspace/career-paths" element={<UserCareerPath />} />
+      <Route path="/workspace/features" element={<UserFeatures />} />
+      <Route path="/workspace/resources" element={<UserResources />} />
+      <Route path="/workspace/about" element={<UserAbout />} />
+      <Route path="/workspace/contact" element={<UserContact />} />
+      <Route path="/workspace/course/:id" element={<UserCourseDetail />} />
+      <Route path="/workspace/enroll/:id" element={<UserEnroll />} />
+      <Route path="/workspace/enrolluser" element={<UserEnroll />} />
+      <Route path="/workspace/certificates" element={<UserCertificates />} />
+      <Route path="/workspace/progress/:id" element={<UserProgress />} />
+      <Route path="/workspace/settings" element={<UserSettings />} />
+      <Route path="/workspace/career-mgmt" element={<UserRoadmaps />} />
+      <Route path="/workspace/edit-path/:id" element={<UserEditPath />} />
+      <Route path="/workspace/course/:title/learn" element={<UserCourse />} />
+      <Route path="/workspace/module" element={<UserModule />} />
+      <Route path="/workspace/quiz" element={<UserQuiz />} />
       <Route path="/certificate" element={<CertificatePage />} />
-      <Route path="/user/path-finder" element={<PathFinder />} />
+      <Route path="/workspace/path-finder" element={<PathFinder />} />
     </Route>
   </Route>
 )

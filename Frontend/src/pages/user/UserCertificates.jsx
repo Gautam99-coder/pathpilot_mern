@@ -101,7 +101,7 @@ export default function UserCertificates() {
             <span className="material-icons-round text-6xl text-gray-200">workspace_premium</span>
             <h3 className="text-xl font-bold text-gray-400 mt-4">No certificates yet</h3>
             <p className="text-gray-400 text-sm mt-2">Complete a career path to earn your first certificate</p>
-            <Link to="/user/career-paths" className="inline-block mt-6 px-8 py-3 bg-primary text-white rounded-2xl font-bold hover:bg-primary-dark transition">
+            <Link to="/workspace/career-paths" className="inline-block mt-6 px-8 py-3 bg-primary text-white rounded-2xl font-bold hover:bg-primary-dark transition">
               Explore Paths
             </Link>
           </div>

@@ -96,7 +96,7 @@ export default function UserEditPath() {
   const handleUpdate = () => {
     console.log({ roadmapImage, phases, status });
     setShowToast(true);
-    setTimeout(() => navigate("/user/career-mgmt"), 1800);
+    setTimeout(() => navigate("/workspace/career-mgmt"), 1800);
   };
 
   const badgeColor =
@@ -130,7 +130,7 @@ export default function UserEditPath() {
             </span>
 
             <Link
-              to="/user/career-mgmt"
+              to="/workspace/career-mgmt"
               className="px-5 py-2 text-gray-500 hover:bg-gray-100 rounded-xl text-sm font-medium"
             >
               Cancel

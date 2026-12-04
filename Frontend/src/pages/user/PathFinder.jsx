@@ -155,7 +155,7 @@ export default function PathFinder() {
 
                 <div className="grid gap-6 text-left mb-10">
                   {recommendations.length > 0 ? recommendations.map((p, i) => (
-                    <div key={i} className="bg-green-50 p-6 rounded-2xl flex justify-between items-center group hover:bg-green-600 transition-all cursor-pointer shadow-sm border border-green-100" onClick={() => navigate(isLoggedIn ? `/user/course/${p._id}` : '/login')}>
+                    <div key={i} className="bg-green-50 p-6 rounded-2xl flex justify-between items-center group hover:bg-green-600 transition-all cursor-pointer shadow-sm border border-green-100" onClick={() => navigate(isLoggedIn ? `/workspace/course/${p._id}` : '/login')}>
                       <div>
                         <h3 className="font-black text-green-900 group-hover:text-white transition-colors">{p.title}</h3>
                         <p className="text-xs text-green-500 group-hover:text-green-100 transition-colors">{p.category} • {p.phases?.length} Phases</p>
@@ -168,7 +168,7 @@ export default function PathFinder() {
                 </div>
 
                 <div className="flex flex-col gap-4">
-                  <Link to={isLoggedIn ? "/user/career-paths" : "/login"} className="bg-primary text-white py-4 rounded-2xl font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] transition active:scale-95">
+                  <Link to={isLoggedIn ? "/workspace/career-paths" : "/login"} className="bg-primary text-white py-4 rounded-2xl font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] transition active:scale-95">
                     {isLoggedIn ? "Browse More Paths" : "Login to Start Learning"}
                   </Link>
                   <button onClick={() => { setStep(0); setAnswers([]); }} className="text-gray-400 font-bold hover:text-gray-600 transition">

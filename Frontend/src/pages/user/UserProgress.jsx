@@ -227,7 +227,7 @@ export default function UserProgress() {
         <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-gray-400">
           <span className="material-icons-round text-5xl">sentiment_dissatisfied</span>
           <p>No progress found. Please enroll first.</p>
-          <Link to="/user/career-paths" className="text-primary font-bold hover:underline">Browse Paths</Link>
+          <Link to="/workspace/career-paths" className="text-primary font-bold hover:underline">Browse Paths</Link>
         </main>
         <UserFooter />
       </div>
@@ -254,7 +254,7 @@ export default function UserProgress() {
             </p>
           </div>
           <Link
-            to="/user/career-paths"
+            to="/workspace/career-paths"
             className="bg-green-600 text-white px-6 py-3 rounded-xl font-bold shadow hover:bg-green-700 transition"
           >
             Back to Paths
@@ -399,14 +399,14 @@ export default function UserProgress() {
 
                     <div className="flex gap-2">
                       <Link
-                        to={`/user/module?phase=Phase%20${index + 1}&title=${encodeURIComponent(path?.title || '')}&pathId=${pathId}&phaseIndex=${index}`}
+                        to={`/workspace/module?phase=Phase%20${index + 1}&title=${encodeURIComponent(path?.title || '')}&pathId=${pathId}&phaseIndex=${index}`}
                         className={`px-5 py-2 text-sm font-bold border rounded-lg hover:bg-green-50 transition ${done ? 'text-green-600 border-green-600' : 'text-green-600 border-green-600'}`}
                       >
                         {done ? 'Review' : 'Continue'}
                       </Link>
 
                       <Link
-                        to={`/user/quiz?pathId=${pathId}&phaseIndex=${index}&title=${encodeURIComponent(path?.title || '')}`}
+                        to={`/workspace/quiz?pathId=${pathId}&phaseIndex=${index}&title=${encodeURIComponent(path?.title || '')}`}
                         className="px-5 py-2 text-sm font-bold border border-green-600 text-green-600 rounded-lg hover:bg-green-50 transition"
                       >
                         {quizScore ? 'Retake Quiz' : 'Take Quiz'}

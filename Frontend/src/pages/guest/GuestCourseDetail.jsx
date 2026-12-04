@@ -36,10 +36,10 @@ export default function GuestCourseDetail() {
   return (
     <div className="min-h-screen bg-background-light antialiased">
       <GuestNavbar />
-      {loading ? <PathPilotLoader /> : error || !path ? <main className="mx-auto max-w-5xl px-6 py-16" role="alert"><h1 className="text-3xl font-bold">{error || 'Course unavailable'}</h1><Link to="/guest/career-paths" className="mt-5 inline-block text-primary underline">Browse courses</Link></main> : <>
+      {loading ? <PathPilotLoader /> : error || !path ? <main className="mx-auto max-w-5xl px-6 py-16" role="alert"><h1 className="text-3xl font-bold">{error || 'Course unavailable'}</h1><Link to="/career-paths" className="mt-5 inline-block text-primary underline">Browse courses</Link></main> : <>
         <header className="border-b border-gray-100 bg-white py-12">
           <div className="mx-auto max-w-7xl px-6">
-            <nav className="mb-6 flex items-center gap-2 text-sm text-gray-400"><Link to="/guest/home" className="hover:text-primary">Home</Link><span>/</span><Link to="/guest/career-paths" className="hover:text-primary">Courses</Link><span>/</span><span className="font-bold text-gray-900">{path.title}</span></nav>
+            <nav className="mb-6 flex items-center gap-2 text-sm text-gray-400"><Link to="/" className="hover:text-primary">Home</Link><span>/</span><Link to="/career-paths" className="hover:text-primary">Courses</Link><span>/</span><span className="font-bold text-gray-900">{path.title}</span></nav>
             <div className="flex items-center gap-6">{path.image && <img src={path.image} alt="" className="h-20 w-28 rounded-2xl object-cover"/>}<div><p className="text-xs font-bold uppercase tracking-widest text-primary">{path.category || 'Course'}</p><h1 className="mt-2 text-4xl font-bold text-gray-900">{path.title}</h1><p className="mt-3 max-w-3xl text-gray-500">{path.description}</p></div></div>
           </div>
         </header>

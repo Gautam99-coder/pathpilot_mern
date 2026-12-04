@@ -27,10 +27,10 @@ export default function GuestRoadmapDetail() {
   return (
     <div className="min-h-screen bg-background-light text-neutral-text-strong">
       <GuestNavbar />
-      {loading ? <PathPilotLoader /> : error || !path ? <main className="mx-auto max-w-5xl px-6 py-16 md:px-10" role="alert"><p className="text-xs font-semibold uppercase tracking-[.16em] text-clay">Roadmap unavailable</p><h1 className="mt-3 text-3xl font-medium">{error || 'This roadmap could not be found.'}</h1><Link to="/guest/career-paths" className="mt-6 inline-flex text-sm font-semibold text-primary hover:underline">Browse all roadmaps →</Link></main> : <>
+      {loading ? <PathPilotLoader /> : error || !path ? <main className="mx-auto max-w-5xl px-6 py-16 md:px-10" role="alert"><p className="text-xs font-semibold uppercase tracking-[.16em] text-clay">Roadmap unavailable</p><h1 className="mt-3 text-3xl font-medium">{error || 'This roadmap could not be found.'}</h1><Link to="/career-paths" className="mt-6 inline-flex text-sm font-semibold text-primary hover:underline">Browse all roadmaps →</Link></main> : <>
         <header className="border-b border-neutral-border bg-white">
           <div className="mx-auto max-w-7xl px-6 py-12 md:px-10 md:py-16 lg:px-12">
-            <nav className="mb-6 flex items-center gap-2 text-xs text-neutral-text-subtle"><Link to="/guest/home" className="hover:text-primary">Home</Link><span aria-hidden="true">/</span><Link to="/guest/career-paths" className="hover:text-primary">Roadmaps</Link><span aria-hidden="true">/</span><span className="text-primary">{path.title}</span></nav>
+            <nav className="mb-6 flex items-center gap-2 text-xs text-neutral-text-subtle"><Link to="/" className="hover:text-primary">Home</Link><span aria-hidden="true">/</span><Link to="/career-paths" className="hover:text-primary">Roadmaps</Link><span aria-hidden="true">/</span><span className="text-primary">{path.title}</span></nav>
             <p className="text-xs font-semibold uppercase tracking-[.16em] text-clay">{path.category || 'Career roadmap'}</p>
             <h1 className="hero-heading mt-3 max-w-3xl text-4xl font-medium sm:text-5xl">{path.title}</h1>
             <p className="mt-4 max-w-2xl text-sm leading-6 text-neutral-text-subtle">{path.description}</p>

@@ -29,7 +29,7 @@ export default function GuestAbout() {
           <p className="text-xs font-bold uppercase tracking-[.2em] text-violet-200">About PathPilot</p>
           <h1 className="mt-5 max-w-4xl text-5xl font-semibold leading-tight tracking-tight sm:text-6xl">Make your next career step easier to see.</h1>
           <p className="mt-6 max-w-2xl text-base leading-7 text-white/70 sm:text-lg">PathPilot brings career roadmaps and practical learning into a single journey, helping learners see what to explore and what to work on next.</p>
-          <Link to="/guest/career-paths" className="btn-primary mt-8">Explore learning paths <span aria-hidden="true">→</span></Link>
+          <Link to="/career-paths" className="btn-primary mt-8">Explore learning paths <span aria-hidden="true">→</span></Link>
         </div>
       </section>
 
@@ -52,7 +52,7 @@ export default function GuestAbout() {
       <section className="mx-auto max-w-7xl px-6 py-14 md:px-10 md:py-20 lg:px-12">
         <div className="flex flex-col justify-between gap-6 rounded-3xl bg-gradient-to-br from-[#0b1020] to-[#21114b] p-8 text-white sm:p-10 md:flex-row md:items-center">
           <div><p className="text-xs font-bold uppercase tracking-[.18em] text-violet-200">Take your first step</p><h2 className="mt-3 text-3xl font-semibold">Find a route that interests you.</h2><p className="mt-3 max-w-xl text-sm leading-6 text-white/70">Explore current learning paths and decide what you want to build next.</p></div>
-          <Link to="/guest/career-paths" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-[#28125f] hover:bg-violet-100">Browse paths <span aria-hidden="true">→</span></Link>
+          <Link to="/career-paths" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 font-bold text-[#28125f] hover:bg-violet-100">Browse paths <span aria-hidden="true">→</span></Link>
         </div>
       </section>
     </main>

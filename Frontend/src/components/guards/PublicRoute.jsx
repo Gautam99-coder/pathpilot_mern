@@ -11,7 +11,7 @@ export default function PublicRoute() {
   const role  = localStorage.getItem('userRole')
 
   if (token) {
-    return <Navigate to={role === 'admin' ? '/admin/dashboard' : '/user/home'} replace />
+    return <Navigate to={role === 'admin' ? '/admin/dashboard' : '/workspace/home'} replace />
   }
 
   return <Outlet />

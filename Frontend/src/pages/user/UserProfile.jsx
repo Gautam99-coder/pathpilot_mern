@@ -87,7 +87,7 @@ export default function UserProfile() {
           </div>
 
           <Link
-            to="/user/settings"
+            to="/workspace/settings"
             className="border border-green-100 px-6 py-3 rounded-2xl text-primary font-bold text-xs hover:bg-green-50 transition-all active:scale-95"
           >
             Edit Profile
@@ -99,7 +99,7 @@ export default function UserProfile() {
           <h3 className="text-xl font-bold text-gray-900 tracking-tight">
             My Learning Journey
           </h3>
-          <Link to="/user/career-paths" className="text-primary font-bold text-xs hover:underline">
+          <Link to="/workspace/career-paths" className="text-primary font-bold text-xs hover:underline">
             Explore New Paths
           </Link>
         </div>
@@ -125,7 +125,7 @@ export default function UserProfile() {
             <p className="text-gray-300 text-sm mt-2 mb-8 max-w-xs mx-auto">
               Start your learning journey by enrolling in a career path.
             </p>
-            <Link to="/user/career-paths" className="text-primary font-bold hover:underline">
+            <Link to="/workspace/career-paths" className="text-primary font-bold hover:underline">
               Browse Career Paths →
             </Link>
           </div>
@@ -164,7 +164,7 @@ export default function UserProfile() {
                     </div>
 
                     <Link
-                      to={`/user/progress/${path?._id}`}
+                      to={`/workspace/progress/${path?._id}`}
                       className="block w-full mt-8 py-3.5 bg-green-50 text-primary font-bold rounded-2xl text-center hover:bg-primary hover:text-white transition-all active:scale-95 text-sm"
                     >
                       Continue Journey

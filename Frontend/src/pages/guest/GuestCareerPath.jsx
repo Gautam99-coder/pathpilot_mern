@@ -42,7 +42,7 @@ export default function GuestCareerPath() {
       <GuestNavbar />
       <header className="border-b border-neutral-border bg-white">
         <div className="mx-auto max-w-7xl px-6 py-12 md:px-10 md:py-16 lg:px-12">
-          <nav className="mb-5 flex items-center gap-2 text-xs text-neutral-text-subtle"><Link to="/guest/home" className="hover:text-primary">Home</Link><span aria-hidden="true">/</span><span className="text-primary">Roadmaps</span></nav>
+          <nav className="mb-5 flex items-center gap-2 text-xs text-neutral-text-subtle"><Link to="/" className="hover:text-primary">Home</Link><span aria-hidden="true">/</span><span className="text-primary">Roadmaps</span></nav>
           <p className="text-xs font-semibold uppercase tracking-[.16em] text-clay">Choose a direction</p>
           <h1 className="hero-heading mt-3 text-4xl font-medium sm:text-5xl">Career roadmaps</h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-neutral-text-subtle">Explore the skills and learning stages behind each career path. Start with what interests you and move forward one milestone at a time.</p>
@@ -59,7 +59,7 @@ export default function GuestCareerPath() {
           <div className="border border-neutral-border bg-white p-8" role="alert"><h2 className="font-semibold">Roadmaps couldn’t be loaded.</h2><p className="mt-2 text-sm text-neutral-text-subtle">{error}</p><button type="button" onClick={() => { setLoading(true); setError(''); setAttempt(value => value + 1) }} className="mt-5 border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-sage/40">Try again</button></div>
         ) : filtered.length ? (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((path, index) => <Link key={path._id} to={`/guest/roadmap/${path._id}`} className="path-card group border border-neutral-border bg-white">
+            {filtered.map((path, index) => <Link key={path._id} to={`/roadmap/${path._id}`} className="path-card group border border-neutral-border bg-white">
               <div className="flex h-40 items-center justify-center overflow-hidden bg-sage/40 p-5">{imageFor(path) ? <img src={imageFor(path)} alt="" loading="lazy" className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105" /> : <span className="material-icons-round text-4xl text-primary/60" aria-hidden="true">alt_route</span>}</div>
               <div className="p-5"><div className="flex items-center justify-between gap-3"><span className="text-[10px] font-semibold uppercase tracking-[.14em] text-clay">{path.category || 'Career path'}</span><span className="text-xs text-neutral-text-subtle">{String(index + 1).padStart(2, '0')}</span></div><h3 className="mt-2 text-xl font-medium group-hover:text-primary">{path.title}</h3><p className="mt-2 line-clamp-2 text-sm leading-6 text-neutral-text-subtle">{path.description}</p><div className="mt-5 flex items-center justify-between border-t border-neutral-border pt-4"><span className="text-xs text-neutral-text-subtle">{path.phases?.length || 0} learning milestones</span><span className="text-sm font-semibold text-primary">View route →</span></div></div>
             </Link>)}
