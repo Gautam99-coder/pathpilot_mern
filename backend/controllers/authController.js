@@ -13,11 +13,81 @@ let transporter;
 const normalizeEmail = value => typeof value === 'string' ? value.trim().toLowerCase() : '';
 const findValidOtp = (email, otp, purpose) => OTP.findOne({ email, otp, purpose, createdAt: { $gt: new Date(Date.now() - OTP_TTL_MS) } });
 
+const sendWithGmailApi = async (email, subject, text) => {
+  const { GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN, EMAIL_USER } = process.env;
+  if (!GMAIL_CLIENT_ID || !GMAIL_CLIENT_SECRET || !GMAIL_REFRESH_TOKEN || !EMAIL_USER) {
+    const error = new Error('Gmail API requires GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN, and EMAIL_USER.');
+    error.code = 'EMAIL_CONFIG';
+    throw error;
+  }
+
+  const request = async (url, options) => {
+    try {
+      return await fetch(url, { ...options, signal: AbortSignal.timeout(15000) });
+    } catch (cause) {
+      const error = new Error('Could not connect to Google email services.');
+      error.code = cause.name === 'TimeoutError' ? 'EMAIL_TIMEOUT' : 'EMAIL_CONNECTION';
+      throw error;
+    }
+  };
+
+  const tokenResponse = await request('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: GMAIL_CLIENT_ID,
+      client_secret: GMAIL_CLIENT_SECRET,
+      refresh_token: GMAIL_REFRESH_TOKEN,
+      grant_type: 'refresh_token',
+    }),
+  });
+  const tokenData = await tokenResponse.json().catch(() => ({}));
+  if (!tokenResponse.ok || !tokenData.access_token) {
+    const error = new Error(tokenData.error_description || 'Google could not authorize the Gmail API request.');
+    error.code = 'EMAIL_AUTH';
+    throw error;
+  }
+
+  const mimeMessage = [
+    `From: ${EMAIL_USER}`,
+    `To: ${email}`,
+    `Subject: ${subject}`,
+    'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: 8bit',
+    '',
+    text,
+  ].join('\r\n');
+  const raw = Buffer.from(mimeMessage, 'utf8').toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/g, '');
+
+  const sendResponse = await request('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${tokenData.access_token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ raw }),
+  });
+  if (!sendResponse.ok) {
+    const details = await sendResponse.json().catch(() => ({}));
+    const error = new Error(details.error?.message || `Gmail API returned HTTP ${sendResponse.status}.`);
+    error.code = sendResponse.status === 401 || sendResponse.status === 403 ? 'EMAIL_AUTH' : 'EMAIL_API';
+    throw error;
+  }
+};
+
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '30d' });
 };
 
 const sendEmail = async (email, subject, text) => {
+  if (process.env.GMAIL_CLIENT_ID || process.env.GMAIL_CLIENT_SECRET || process.env.GMAIL_REFRESH_TOKEN) {
+    return sendWithGmailApi(email, subject, text);
+  }
+
   // Use HTTPS on Render Free, where outbound SMTP is blocked.
   if (process.env.RESEND_API_KEY) {
     if (!process.env.EMAIL_FROM) {
@@ -117,8 +187,11 @@ export const registerUser = async (req, res) => {
     res.status(userExists ? 200 : 201).json({ message: 'Verification code sent. Please check your email.' });
   } catch (error) {
     console.error('Registration failed:', error.code || error.name, error.message);
+    if (error.code === 'EMAIL_CONFIG') {
+      return res.status(503).json({ message: 'Gmail API setup is incomplete. Check the Gmail OAuth variables in the backend service environment.' });
+    }
     if (error.code === 'EAUTH' || error.code === 'EMAIL_AUTH') {
-      return res.status(503).json({ message: 'The email provider rejected its API key or SMTP credentials. Check the backend service environment settings.' });
+      return res.status(503).json({ message: 'Google did not authorize Gmail sending. Check the OAuth credentials and refresh token in the backend service environment.' });
     }
     if (error.code === 'EMAIL_API') {
       return res.status(503).json({ message: `Email provider rejected the request: ${error.message}` });
