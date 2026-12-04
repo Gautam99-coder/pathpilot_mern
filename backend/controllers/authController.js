@@ -18,8 +18,40 @@ const generateToken = (id) => {
 };
 
 const sendEmail = async (email, subject, text) => {
+  // Use HTTPS on Render Free, where outbound SMTP is blocked.
+  if (process.env.RESEND_API_KEY) {
+    if (!process.env.EMAIL_FROM) {
+      throw new Error('Set EMAIL_FROM to a sender address verified with the email provider.');
+    }
+
+    let response;
+    try {
+      response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [email], subject, text }),
+        signal: AbortSignal.timeout(15000),
+      });
+    } catch (cause) {
+      const error = new Error('Could not connect to the email API.');
+      error.code = cause.name === 'TimeoutError' ? 'EMAIL_TIMEOUT' : 'EMAIL_CONNECTION';
+      throw error;
+    }
+
+    if (!response.ok) {
+      const details = await response.json().catch(() => ({}));
+      const error = new Error(details.message || `Email API returned HTTP ${response.status}.`);
+      error.code = response.status === 401 ? 'EMAIL_AUTH' : 'EMAIL_API';
+      throw error;
+    }
+    return;
+  }
+
   if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    throw new Error('Gmail SMTP is not configured. Set EMAIL_USER and EMAIL_PASS on the backend service.');
+    throw new Error('Email is not configured. Set RESEND_API_KEY and EMAIL_FROM for Render Free.');
   }
 
   const port = Number(process.env.SMTP_PORT || 465);
@@ -85,11 +117,14 @@ export const registerUser = async (req, res) => {
     res.status(userExists ? 200 : 201).json({ message: 'Verification code sent. Please check your email.' });
   } catch (error) {
     console.error('Registration failed:', error.code || error.name, error.message);
-    if (error.code === 'EAUTH') {
-      return res.status(503).json({ message: 'Gmail rejected the credentials. Set EMAIL_USER to the Gmail address and EMAIL_PASS to its 16-character Google app password in the backend service settings.' });
+    if (error.code === 'EAUTH' || error.code === 'EMAIL_AUTH') {
+      return res.status(503).json({ message: 'The email provider rejected its API key or SMTP credentials. Check the backend service environment settings.' });
     }
-    if (error.code === 'ECONNECTION' || error.code === 'ETIMEDOUT' || error.name === 'TimeoutError' || error.name === 'AbortError') {
-      return res.status(503).json({ message: 'Gmail SMTP connection timed out. Render Free blocks SMTP; use a paid Render service for Nodemailer SMTP, then set SMTP_PORT to 465 or 587 in the backend environment.' });
+    if (error.code === 'EMAIL_API') {
+      return res.status(503).json({ message: `Email provider rejected the request: ${error.message}` });
+    }
+    if (error.code === 'EMAIL_TIMEOUT' || error.code === 'EMAIL_CONNECTION' || error.code === 'ECONNECTION' || error.code === 'ETIMEDOUT' || error.name === 'TimeoutError' || error.name === 'AbortError') {
+      return res.status(503).json({ message: 'Could not connect to the email provider. Check the provider status and backend environment settings, then try again.' });
     }
     res.status(500).json({ message: error.message });
   }
