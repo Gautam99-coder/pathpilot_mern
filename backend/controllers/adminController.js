@@ -7,6 +7,7 @@ import Donation from '../models/Donation.js';
 import { invalidateUserCache } from '../middleware/authMiddleware.js';
 import nodemailer from 'nodemailer';
 import { validateImportedCourse } from '../utils/courseImportValidation.js';
+import { getGroqModel } from '../utils/groqClient.js';
 
 export const importCareerPaths = async (req, res) => {
   const courses = req.body?.courses;
@@ -397,5 +398,88 @@ export const getUserEnrollments = async (req, res) => {
     res.json(enrichedEnrollments);
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+// Generate SWAYAM/NPTEL-style course & quizzes via Groq API
+export const generateCareerPathWithGroq = async (req, res) => {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) {
+    return res.status(503).json({
+      message: 'GROQ_API_KEY is not configured in backend/.env. Add your Groq API key and restart the backend server to enable AI course generation.'
+    });
+  }
+
+  const topic = typeof req.body?.topic === 'string' ? req.body.topic.trim() : '';
+  const category = typeof req.body?.category === 'string' ? req.body.category.trim() : 'CS';
+  const weeksCount = Math.min(Math.max(Number(req.body?.weeksCount) || 4, 2), 8);
+  const youtubeLinks = Array.isArray(req.body?.youtubeLinks)
+    ? req.body.youtubeLinks.map(u => String(u || '').trim()).filter(Boolean)
+    : [];
+
+  if (!topic) {
+    return res.status(400).json({ message: 'Please provide a course topic.' });
+  }
+
+  const model = getGroqModel();
+  const systemPrompt = [
+    'You are an expert SWAYAM/NPTEL curriculum designer for computer science and technology.',
+    'Return ONLY valid JSON with keys: title (string), description (string), category (string), phases (array).',
+    `Create exactly ${weeksCount} sequential weekly phases (Week 1, Week 2, ...).`,
+    'Each phase object must have: title (string, starting with "Week N: "), content (string, 2-3 clear sentences), suggestedVideoQuery (string, concise YouTube search query for the best educational lecture on this week\'s topic, e.g. "freeCodeCamp Docker tutorial for beginners"), videoUrl (string), and quizzes (array of exactly 5 MCQ objects).',
+    'Each quiz object must have: question (string), options (array of exactly 4 distinct strings), and correctAnswer (string matching one of the 4 options exactly).'
+  ].join(' ');
+
+  const userPrompt = [
+    `Topic: ${topic}`,
+    `Category: ${category}`,
+    youtubeLinks.length
+      ? `Map these YouTube video URLs in order to the weeks (leave empty string for extra weeks): ${JSON.stringify(youtubeLinks)}`
+      : 'Leave videoUrl as an empty string "" if no URL was provided.'
+  ].join('\n');
+
+  try {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.4,
+        ...(model.startsWith('openai/gpt-oss-')
+          ? { reasoning_effort: 'low', include_reasoning: false }
+          : {}),
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ]
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      return res.status(response.status).json({
+        message: data?.error?.message || 'Groq API request failed.'
+      });
+    }
+
+    const rawContent = data?.choices?.[0]?.message?.content;
+    const parsed = JSON.parse(rawContent);
+    if (!parsed || !Array.isArray(parsed.phases)) {
+      return res.status(502).json({ message: 'Groq returned an unexpected response structure.' });
+    }
+
+    // Attach user-provided YouTube links cleanly if Groq omitted them
+    parsed.phases = parsed.phases.map((phase, idx) => ({
+      ...phase,
+      videoUrl: phase.videoUrl || youtubeLinks[idx] || ''
+    }));
+
+    res.json(parsed);
+  } catch (error) {
+    res.status(500).json({ message: error.message || 'Failed to generate course with Groq.' });
   }
 };

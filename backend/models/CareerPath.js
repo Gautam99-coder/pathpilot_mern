@@ -9,7 +9,10 @@ const phaseSchema = new mongoose.Schema({
   quizzes: [{
     question: String,
     options: [String],
-      correctAnswer: String // Exact option text is the persisted answer format.
+    correctAnswer: String, // Exact option text is the persisted answer format.
+    explanation: { type: String, default: '' },
+    difficulty: { type: String, enum: ['Easy', 'Medium', 'Hard'], default: 'Medium' },
+    topicTags: [{ type: String, trim: true }]
   }]
 });
 
@@ -24,6 +27,8 @@ const careerPathSchema = new mongoose.Schema(
     description: { type: String, required: true },
     image: { type: String, default: '' },
     category: { type: String, default: '' },
+    stream: { type: String, default: '' },
+    status: { type: String, enum: ['draft', 'published'], default: 'published' },
     metadata: { type: mongoose.Schema.Types.Mixed, default: undefined },
     phases: [phaseSchema],
     ratings: [

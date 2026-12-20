@@ -10,6 +10,13 @@ import authRoutes from './routes/authRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import pathRoutes from './routes/pathRoutes.js';
+import careerRoutes from './routes/careerRoutes.js';
+import resourceRoutes from './routes/resourceRoutes.js';
+import subscriptionRoutes from './routes/subscriptionRoutes.js';
+import noteRoutes from './routes/noteRoutes.js';
+import storyRoutes from './routes/storyRoutes.js';
+import { handleRazorpayWebhook } from './controllers/subscriptionController.js';
+import { protect, admin } from './middleware/authMiddleware.js';
 
 // Load env vars from the backend folder regardless of the command cwd
 const __filename = fileURLToPath(import.meta.url);
@@ -21,8 +28,23 @@ dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 const app = express();
 
-// Middleware
-app.use(express.json({ limit: '10mb' }));
+// Basic security headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+// Middleware (capture raw body for Razorpay webhook HMAC verification)
+app.use(express.json({
+  limit: '10mb',
+  verify: (req, res, buf) => {
+    if (req.originalUrl === '/api/webhooks/razorpay') {
+      req.rawBody = buf.toString('utf8');
+    }
+  }
+}));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 // Request Logger
 app.use((req, res, next) => {
@@ -30,13 +52,38 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(cors());
+const allowedOrigins = (process.env.CORS_ORIGINS || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(cors(
+  allowedOrigins.length
+    ? {
+        origin: (origin, callback) => {
+          if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+          }
+          return callback(new Error('Not allowed by CORS'));
+        },
+        credentials: true
+      }
+    : undefined
+));
+
+// Webhook Route (verified via HMAC SHA256 using rawBody)
+app.post('/api/webhooks/razorpay', handleRazorpayWebhook);
 
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/user', userRoutes);
+app.use('/api/notes', noteRoutes);
+app.use('/api/stories', storyRoutes);
 app.use('/api/paths', pathRoutes);
+app.use('/api/career', careerRoutes);
+app.use('/api/resources', resourceRoutes);
+app.use('/api/subscriptions', subscriptionRoutes);
 
 // Middleware to ensure all API errors return JSON, not HTML
 app.use((err, req, res, next) => {
@@ -52,15 +99,17 @@ app.get('/', (req, res) => {
   res.send('PathPilot Backend API is running');
 });
 
-// Debug Route (Temporary)
-app.get('/api/debug-users', async (req, res) => {
-  try {
-    const users = await mongoose.model('User').find({}).select('-password');
-    res.json({ count: users.length, users });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+// Debug Route (disabled in production; admin-only in development)
+if (process.env.NODE_ENV !== 'production') {
+  app.get('/api/debug-users', protect, admin, async (req, res) => {
+    try {
+      const users = await mongoose.model('User').find({}).select('-password');
+      res.json({ count: users.length, users });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+}
 
 // 404 API Handler
 app.use((req, res, next) => {

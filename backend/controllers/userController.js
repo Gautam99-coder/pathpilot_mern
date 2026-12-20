@@ -2,60 +2,12 @@ import Enrollment from '../models/Enrollment.js';
 import CareerPath from '../models/CareerPath.js';
 import Donation from '../models/Donation.js';
 import Notification from '../models/Notification.js';
-import crypto from 'crypto';
-
-const getRazorpayConfig = () => {
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
-
-  if (!keyId || !keySecret) {
-    const error = new Error('Razorpay keys are not configured on the server');
-    error.status = 500;
-    throw error;
-  }
-
-  return { keyId, keySecret };
-};
-
-const createRazorpayOrder = async ({ amountPaise, receipt, notes }) => {
-  const { keyId, keySecret } = getRazorpayConfig();
-  const auth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
-
-  const response = await fetch('https://api.razorpay.com/v1/orders', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Basic ${auth}`
-    },
-    body: JSON.stringify({
-      amount: amountPaise,
-      currency: 'INR',
-      receipt,
-      notes
-    })
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    const errorMessage = response.status === 401
-      ? 'Razorpay authentication failed. Please check the server key ID and key secret.'
-      : data?.error?.description || 'Failed to create Razorpay order';
-    const error = new Error(errorMessage);
-    error.status = response.status;
-    throw error;
-  }
-
-  return data;
-};
-
-const generateDonationReceipt = (userId) => {
-  const userSuffix = String(userId).slice(-6);
-  const timestamp = Date.now().toString(36);
-  const randomSuffix = crypto.randomBytes(3).toString('hex');
-
-  return `don_${userSuffix}_${timestamp}_${randomSuffix}`;
-};
+import {
+  getRazorpayConfig,
+  createRazorpayOrder,
+  generateReceipt,
+  verifyPaymentSignature
+} from '../utils/razorpayUtils.js';
 
 export const enrollInPath = async (req, res) => {
   try {
@@ -269,8 +221,8 @@ export const createDonationOrder = async (req, res) => {
     }
 
     const amountPaise = Math.round(amount * 100);
-    const receipt = generateDonationReceipt(req.user._id);
-    const order = await createRazorpayOrder({
+    const receipt = generateReceipt('don', req.user._id);
+    const { order, keyId, paymentMode } = await createRazorpayOrder({
       amountPaise,
       receipt,
       notes: {
@@ -294,7 +246,8 @@ export const createDonationOrder = async (req, res) => {
     });
 
     res.status(201).json({
-      keyId: process.env.RAZORPAY_KEY_ID,
+      keyId,
+      paymentMode,
       donationId: donation._id,
       orderId: order.id,
       amount: order.amount,
@@ -333,13 +286,30 @@ export const verifyDonationPayment = async (req, res) => {
       return res.status(404).json({ message: 'Donation order not found' });
     }
 
-    const { keySecret } = getRazorpayConfig();
-    const expectedSignature = crypto
-      .createHmac('sha256', keySecret)
-      .update(`${razorpayOrderId}|${razorpayPaymentId}`)
-      .digest('hex');
+    // Idempotent: already verified
+    if (donation.status === 'paid') {
+      return res.json({
+        message: 'Donation payment already verified',
+        alreadyProcessed: true,
+        donation: {
+          id: donation._id,
+          amount: donation.amount,
+          currency: donation.currency,
+          paymentId: donation.paymentId,
+          paidAt: donation.paidAt
+        }
+      });
+    }
 
-    if (expectedSignature !== razorpaySignature) {
+    const { keySecret } = getRazorpayConfig();
+    const isValid = verifyPaymentSignature({
+      orderId: razorpayOrderId,
+      paymentId: razorpayPaymentId,
+      signature: razorpaySignature,
+      keySecret
+    });
+
+    if (!isValid) {
       donation.status = 'failed';
       donation.paymentId = razorpayPaymentId;
       donation.signature = razorpaySignature;

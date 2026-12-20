@@ -387,23 +387,39 @@ export const updateProfile = async (req, res) => {
 
 export const seedAdmin = async (req, res) => {
   try {
-    const adminExists = await User.findOne({ email: 'admin@pathpilot.com' });
+    if (process.env.NODE_ENV === 'production' && process.env.ALLOW_ADMIN_SEED !== 'true') {
+      return res.status(403).json({ message: 'Admin seeding is disabled in production.' });
+    }
+    const configuredSecret = process.env.ADMIN_SEED_SECRET;
+    if (configuredSecret && req.headers['x-seed-secret'] !== configuredSecret) {
+      return res.status(403).json({ message: 'Invalid admin seed secret.' });
+    }
+    const adminPassword = process.env.ADMIN_SEED_PASSWORD;
+    if (!adminPassword || adminPassword.length < 8) {
+      return res.status(400).json({ message: 'Set ADMIN_SEED_PASSWORD (min 8 chars) in backend/.env before seeding an admin.' });
+    }
+
+    const adminEmail = normalizeEmail(process.env.ADMIN_SEED_EMAIL || 'admin@pathpilot.com');
+    const adminExists = await User.findOne({ email: adminEmail });
     if (adminExists) {
       return res.status(400).json({ message: 'Admin already exists' });
     }
 
     const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash('123abc', salt);
+    const hashedPassword = await bcrypt.hash(adminPassword, salt);
 
-    const admin = await User.create({
+    const adminUser = await User.create({
       name: 'Admin',
-      email: 'admin@pathpilot.com',
+      email: adminEmail,
       password: hashedPassword,
       role: 'admin',
       isEmailVerified: true
     });
 
-    res.status(201).json({ message: 'Admin seeded successfully', admin });
+    res.status(201).json({
+      message: 'Admin seeded successfully',
+      admin: { _id: adminUser._id, name: adminUser.name, email: adminUser.email, role: adminUser.role }
+    });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
