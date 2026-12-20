@@ -54,14 +54,15 @@ app.use((req, res, next) => {
 
 const allowedOrigins = (process.env.CORS_ORIGINS || '')
   .split(',')
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
 app.use(cors(
   allowedOrigins.length
     ? {
         origin: (origin, callback) => {
-          if (!origin || allowedOrigins.includes(origin)) {
+          const cleanOrigin = origin ? origin.replace(/\/$/, '') : '';
+          if (!cleanOrigin || allowedOrigins.includes(cleanOrigin)) {
             return callback(null, true);
           }
           return callback(new Error('Not allowed by CORS'));
@@ -70,6 +71,42 @@ app.use(cors(
       }
     : undefined
 ));
+
+// Cached MongoDB connection for both traditional servers and Vercel serverless
+let dbConnectPromise = null;
+const connectDB = async () => {
+  if (mongoose.connection.readyState === 1) return;
+  if (!process.env.MONGODB_URI) {
+    throw new Error('MONGODB_URI is not configured.');
+  }
+  if (!dbConnectPromise) {
+    dbConnectPromise = mongoose
+      .connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 8000 })
+      .then(() => {
+        console.log('MongoDB connected successfully');
+      })
+      .catch((err) => {
+        dbConnectPromise = null;
+        console.error('MongoDB connection error:', err.message);
+        throw err;
+      });
+  }
+  await dbConnectPromise;
+};
+
+// Ensure DB is connected before any /api/* route runs (skip OPTIONS preflight)
+app.use('/api', async (req, res, next) => {
+  if (req.method === 'OPTIONS') return next();
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    res.status(503).json({
+      message: 'Database connection unavailable. Check MONGODB_URI and MongoDB Atlas Network Access (0.0.0.0/0).',
+      detail: process.env.NODE_ENV === 'production' ? undefined : err.message
+    });
+  }
+});
 
 // Webhook Route (verified via HMAC SHA256 using rawBody)
 app.post('/api/webhooks/razorpay', handleRazorpayWebhook);
@@ -122,16 +159,15 @@ app.use((req, res, next) => {
 // Database Connection
 const PORT = process.env.PORT || 5005;
 
-// Start server immediately so frontend doesn't hang waiting for DB
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server running on port ${PORT}`);
+// Start server when running outside Vercel serverless
+if (!process.env.VERCEL) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
+
+connectDB().catch((err) => {
+  console.error('Initial MongoDB connection error:', err.message);
 });
 
-mongoose
-  .connect(process.env.MONGODB_URI)
-  .then(() => {
-    console.log('MongoDB connected successfully');
-  })
-  .catch((err) => {
-    console.error('MongoDB connection error:', err);
-  });
+export default app;

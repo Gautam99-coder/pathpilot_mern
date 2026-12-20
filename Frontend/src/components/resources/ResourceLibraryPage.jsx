@@ -87,7 +87,7 @@ export default function ResourceLibraryPage({ authenticated = false }) {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search titles, sources, or topics..."
-                className="input-modern w-full rounded-xl pl-10"
+                className="input-modern w-full rounded-xl !pl-10"
                 aria-label="Search free resources"
               />
             </label>

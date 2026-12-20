@@ -71,7 +71,7 @@ export default function AuthLayout({
             <BrandLogo textClassName="text-lg" />
           </Link>
           <Link to={backTo} className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--ink-soft)] hover:text-[#FF6A2B]">
-            <ArrowLeft className="h-3.5 w-3.5" /> Home
+            <ArrowLeft className="h-3.5 w-3.5" /> {backLabel}
           </Link>
         </div>
 
