@@ -24,9 +24,6 @@ export default function UserEnroll() {
 
   const [errors, setErrors] = useState({});
 
-  // Enrollment state check removed for stateless visual flow
-
-  // ✅ VALIDATION
   const validateForm = () => {
     let err = {};
     let isValid = true;
@@ -45,7 +42,6 @@ export default function UserEnroll() {
       isValid = false;
     }
 
-    // Phone is optional, but if provided, must be valid
     const phonePattern = /^[0-9]{10}$/;
     if (form.phone && form.phone.trim() && !phonePattern.test(form.phone)) {
       err.phone = "Enter valid 10-digit phone number";
@@ -56,14 +52,12 @@ export default function UserEnroll() {
     return isValid;
   };
 
-  // ✅ SUBMIT
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (validateForm()) {
       setLoading(true);
       const token = localStorage.getItem('token');
-      // pathId comes from /user/course/:id route or URL param
       const enrollPathId = pathId || params.get('pathId');
 
       try {
@@ -85,106 +79,86 @@ export default function UserEnroll() {
   };
 
   return (
-    <div className="bg-background-light min-h-screen">
+    <div className="flex min-h-screen flex-col bg-[var(--page-bg)] text-[var(--page-fg)]">
       <UserNavbar />
 
-      <div className="max-w-4xl mx-auto py-20 px-6">
-        <div className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 p-12">
-
-          <h1 className="text-4xl font-extrabold text-gray-900 mb-2">
-            Enroll in Course
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-12 sm:px-8">
+        <div className="rounded-2xl border border-[var(--page-border)] bg-[var(--page-card)] p-6 sm:p-10">
+          <p className="editorial-kicker">Course Enrollment</p>
+          <h1 className="mt-2 font-heading text-3xl font-semibold sm:text-4xl">
+            Confirm your enrollment
           </h1>
-
-          <p className="text-gray-500 mb-10">
-            Complete your enrollment to start learning.
+          <p className="mt-2 text-sm text-[var(--page-subtle)]">
+            Verify your learner details below to unlock all stages, video lessons, PDFs, and quizzes.
           </p>
 
-          {/* COURSE TITLE */}
-          <div className="bg-green-50 border border-green-100 rounded-2xl p-6 mb-10 text-center">
-            <p className="text-xs font-bold text-green-500 uppercase">
-              Selected Course
-            </p>
-            <h2 className="text-2xl font-bold text-green-700">
-              {title}
-            </h2>
+          <div className="mt-7 rounded-xl border border-primary/20 bg-sage/50 p-5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-primary">Selected Career Path</p>
+            <h2 className="mt-1 font-heading text-2xl font-semibold">{title}</h2>
           </div>
 
-          {/* FORM */}
-          <form onSubmit={handleSubmit} className="space-y-6">
-
-            {/* NAME */}
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
             <div>
-              <label className="text-sm font-semibold text-gray-600">
+              <label className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">
                 Full Name
               </label>
               <input
                 type="text"
                 value={form.name}
-                onChange={(e) =>
-                  setForm({ ...form, name: e.target.value })
-                }
-                className="w-full mt-2 p-3 border rounded-xl bg-gray-50"
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="input-modern"
                 placeholder="Enter your name"
               />
-              <p className="text-red-500 text-xs mt-1">{errors.name}</p>
+              {errors.name && <p className="mt-1.5 text-xs font-medium text-rose-600">{errors.name}</p>}
             </div>
 
-            {/* EMAIL */}
             <div>
-              <label className="text-sm font-semibold text-gray-600">
-                Email
+              <label className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">
+                Email Address
               </label>
               <input
                 type="email"
                 value={form.email}
-                onChange={(e) =>
-                  setForm({ ...form, email: e.target.value })
-                }
-                className="w-full mt-2 p-3 border rounded-xl bg-gray-50"
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className="input-modern"
                 placeholder="Enter your email"
               />
-              <p className="text-red-500 text-xs mt-1">{errors.email}</p>
+              {errors.email && <p className="mt-1.5 text-xs font-medium text-rose-600">{errors.email}</p>}
             </div>
 
-            {/* PHONE */}
             <div>
-              <label className="text-sm font-semibold text-gray-600">
+              <label className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">
                 Phone (Optional)
               </label>
               <input
                 type="text"
                 value={form.phone}
-                onChange={(e) =>
-                  setForm({ ...form, phone: e.target.value })
-                }
-                className="w-full mt-2 p-3 border rounded-xl bg-gray-50"
-                placeholder="Enter phone number (optional)"
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                className="input-modern"
+                placeholder="10-digit phone number"
               />
-              <p className="text-red-500 text-xs mt-1">{errors.phone}</p>
+              {errors.phone && <p className="mt-1.5 text-xs font-medium text-rose-600">{errors.phone}</p>}
             </div>
 
-            {/* BUTTONS */}
-            <div className="flex gap-4 pt-4">
+            <div className="flex flex-col gap-3 pt-4 sm:flex-row">
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 bg-green-600 text-white py-3 rounded-xl font-bold hover:bg-green-700 disabled:opacity-50"
+                className="btn-primary flex-1 py-3.5"
               >
-                {loading ? 'Enrolling...' : 'Confirm Enrollment'}
+                {loading ? 'Enrolling...' : 'Confirm Enrollment'} →
               </button>
-
               <button
                 type="button"
                 onClick={() => navigate(-1)}
-                className="px-6 py-3 border rounded-xl text-gray-600"
+                className="btn-secondary px-8 py-3.5"
               >
                 Cancel
               </button>
             </div>
-
           </form>
         </div>
-      </div>
+      </main>
 
       <UserFooter />
     </div>

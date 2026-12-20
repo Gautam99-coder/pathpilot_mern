@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import UserNavbar from '../../components/user/UserNavbar'
 import UserFooter from '../../components/user/UserFooter'
 import { Link } from 'react-router-dom'
+import { getCoursePoster } from '../../utils/youtube'
 
 export default function UserCertificates() {
   const [certs, setCerts] = useState(() => {
@@ -30,83 +31,115 @@ export default function UserCertificates() {
       .finally(() => setLoading(false))
   }, [])
 
-  const colors = ['green', 'green', 'blue', 'green', 'orange']
-
   return (
-    <div className="bg-background-light min-h-screen flex flex-col antialiased">
+    <div className="flex min-h-screen flex-col bg-[var(--page-bg)] text-[var(--page-fg)] antialiased">
       <UserNavbar />
-      <main className="mx-auto w-full max-w-7xl flex-grow p-5 sm:p-8 lg:p-10">
-        <div className="flex items-center justify-between mb-10">
+
+      <main className="mx-auto w-full max-w-7xl flex-grow px-6 py-10 md:px-10 lg:px-12">
+        <header className="flex flex-col justify-between gap-4 border-b border-[var(--page-border)] pb-8 sm:flex-row sm:items-end">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">My Certificates</h1>
-            <p className="text-gray-500 text-sm mt-1">Achievements you've earned on your journey</p>
+            <p className="editorial-kicker">Verified Credentials</p>
+            <h1 className="mt-2 font-heading text-3xl font-semibold sm:text-4xl">My Certificates</h1>
+            <p className="mt-2 text-sm text-[var(--page-subtle)]">
+              3D credential cards featuring your completed course video posters and downloadable PDF certificates.
+            </p>
           </div>
           {!loading && certs.length > 0 && (
-            <span className="bg-green-50 text-primary px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest">
+            <span className="rounded-lg border border-primary/25 bg-sage px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-primary">
               {certs.length} Earned
             </span>
           )}
-        </div>
+        </header>
 
-        {error ? (
-           <div className="bg-red-50 border border-red-100 p-12 rounded-[2.5rem] text-center max-w-2xl mx-auto">
-             <span className="material-icons-round text-red-400 text-5xl">error_outline</span>
-             <h3 className="text-xl font-bold text-red-600 mt-4">Failed to Load Certificates</h3>
-             <p className="text-red-400 text-sm mt-1">{error}</p>
-             <button onClick={() => window.location.reload()} className="mt-8 px-10 py-3 bg-red-600 text-white rounded-2xl font-bold shadow-lg">Retry</button>
-           </div>
-        ) : loading ? (
-          <div className="grid md:grid-cols-2 gap-8">
-            {[1, 2].map(i => <div key={i} className="bg-white rounded-[2.5rem] h-64 animate-pulse border border-gray-100" />)}
-          </div>
-        ) : certs.length > 0 ? (
-          <div className="grid md:grid-cols-2 gap-8">
-            {certs.map((enroll, i) => {
-              const path = enroll.careerPath
-              const color = colors[i % colors.length]
-              return (
-                <div key={enroll._id} className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden hover:shadow-xl transition-all">
-                  <div className={`bg-${color}-600 p-10 text-white text-center`}>
-                    <span className="material-icons-round text-5xl">workspace_premium</span>
-                    <h3 className="text-xl font-bold mt-4">{path?.title || 'Career Path'}</h3>
-                    <p className="text-white/70 text-sm mt-2">Certificate of Completion</p>
-                  </div>
-                  <div className="p-8">
-                    <div className="flex justify-between items-center mb-4">
-                      <div>
-                        <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest">Certificate ID</p>
-                        <p className="font-black text-primary font-mono mt-1">PP-{String(enroll._id).slice(-6).toUpperCase()}</p>
+        <div className="mt-10">
+          {error ? (
+            <div className="mx-auto max-w-xl rounded-xl border border-rose-200 bg-rose-50 p-8 text-center">
+              <span className="material-icons-round text-4xl text-rose-500">error_outline</span>
+              <h2 className="mt-3 font-heading text-xl font-semibold text-rose-900">Failed to Load Certificates</h2>
+              <p className="mt-1 text-sm text-rose-700">{error}</p>
+              <button type="button" onClick={() => window.location.reload()} className="btn-primary mt-6">Retry</button>
+            </div>
+          ) : loading ? (
+            <div className="grid gap-6 md:grid-cols-2">
+              {[1, 2].map(i => <div key={i} className="skeleton h-72 rounded-xl" />)}
+            </div>
+          ) : certs.length > 0 ? (
+            <div className="grid gap-8 md:grid-cols-2">
+              {certs.map((enroll) => {
+                const path = enroll.careerPath
+                const poster = getCoursePoster(path)
+                return (
+                  <div key={enroll._id} className="poster-3d-wrap">
+                    <article className="poster-3d-card overflow-hidden rounded-2xl border border-[var(--page-border)] bg-[var(--page-card)] shadow-[var(--shadow-paper)]">
+                      {/* 3D YouTube Video Poster Header */}
+                      <div className="relative h-52 overflow-hidden bg-[#0d1221] text-white">
+                        {poster && (
+                          <img
+                            src={poster}
+                            alt={path?.title || 'Course poster'}
+                            referrerPolicy="no-referrer"
+                            className="h-full w-full object-cover opacity-55"
+                          />
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0d1221] via-[#0d1221]/60 to-transparent" />
+
+                        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6">
+                          <div>
+                            <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-300 backdrop-blur-sm">
+                              <span className="material-icons-round text-xs">verified</span>
+                              Certificate Earned
+                            </span>
+                            <h2 className="mt-2 font-heading text-2xl font-semibold leading-tight text-white">
+                              {path?.title || 'Career Path'}
+                            </h2>
+                          </div>
+                          <span className="material-icons-round text-4xl text-[#f0a896]">workspace_premium</span>
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest">Issued</p>
-                        <p className="font-bold text-gray-800 mt-1">
-                          {new Date(enroll.updatedAt || enroll.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
-                        </p>
+
+                      <div className="p-6">
+                        <div className="flex items-center justify-between gap-4 border-b border-[var(--page-border)] pb-4">
+                          <div>
+                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">Certificate ID</p>
+                            <p className="mt-1 font-mono text-sm font-bold text-primary">PP-{String(enroll._id).slice(-6).toUpperCase()}</p>
+                          </div>
+                          <div className="text-center">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">Quiz Avg</p>
+                            <p className="mt-1 text-sm font-bold text-emerald-600">{enroll.averageQuizScore || 100}%</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">Issued</p>
+                            <p className="mt-1 text-sm font-semibold">
+                              {new Date(enroll.updatedAt || enroll.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                            </p>
+                          </div>
+                        </div>
+                        <Link
+                          to={`/certificate?title=${encodeURIComponent(path?.title || 'Career Path')}`}
+                          className="btn-primary mt-5 w-full"
+                        >
+                          <span className="material-icons-round text-base">download</span>
+                          View &amp; Download Certificate
+                        </Link>
                       </div>
-                    </div>
-                    <Link
-                      to={`/certificate?title=${encodeURIComponent(path?.title || 'Career Path')}`}
-                      className="w-full mt-4 py-3 bg-green-50 text-primary font-bold rounded-2xl hover:bg-primary hover:text-white transition-all text-sm flex items-center justify-center gap-2"
-                    >
-                      <span className="material-icons-round text-sm">download</span>
-                      View Certificate
-                    </Link>
+                    </article>
                   </div>
-                </div>
-              )
-            })}
-          </div>
-        ) : (
-          <div className="text-center py-32">
-            <span className="material-icons-round text-6xl text-gray-200">workspace_premium</span>
-            <h3 className="text-xl font-bold text-gray-400 mt-4">No certificates yet</h3>
-            <p className="text-gray-400 text-sm mt-2">Complete a career path to earn your first certificate</p>
-            <Link to="/workspace/career-paths" className="inline-block mt-6 px-8 py-3 bg-primary text-white rounded-2xl font-bold hover:bg-primary-dark transition">
-              Explore Paths
-            </Link>
-          </div>
-        )}
+                )
+              })}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] py-20 text-center">
+              <span className="material-icons-round text-5xl text-[var(--page-subtle)]">workspace_premium</span>
+              <h2 className="mt-4 font-heading text-2xl font-semibold">No certificates yet</h2>
+              <p className="mt-2 text-sm text-[var(--page-subtle)]">Complete a career path and pass its weekly quizzes (60%+ average) to earn your 3D certificate card.</p>
+              <Link to="/workspace/career-paths" className="btn-primary mt-6">
+                Explore Courses →
+              </Link>
+            </div>
+          )}
+        </div>
       </main>
+
       <UserFooter />
     </div>
   )

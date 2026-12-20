@@ -7,7 +7,6 @@ export default function EnrollPage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // get title from route (like ?title=Web Dev)
   const queryParams = new URLSearchParams(location.search);
   const title = queryParams.get("title") || "New Career Path";
 
@@ -18,6 +17,7 @@ export default function EnrollPage() {
   });
 
   const [errors, setErrors] = useState({});
+  const [enrolled, setEnrolled] = useState(false);
 
   const validateForm = () => {
     let newErrors = {};
@@ -49,120 +49,97 @@ export default function EnrollPage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
     if (validateForm()) {
-      console.log("Form Data:", form, "Course:", title);
-      alert("Enrollment Successful 🚀");
-
-      // redirect (optional)
-      // navigate("/progress");
+      setEnrolled(true);
     }
   };
 
   return (
-    <div className="bg-background-light min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col bg-[var(--page-bg)] text-[var(--page-fg)]">
       <UserNavbar />
-      <main className="w-full max-w-4xl mx-auto flex-1 py-10 px-5 sm:px-8 lg:py-14">
-        <div className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 p-12">
-
-          <h1 className="text-4xl font-extrabold text-gray-900 mb-2">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-12 sm:px-8">
+        <div className="rounded-2xl border border-[var(--page-border)] bg-[var(--page-card)] p-6 sm:p-10">
+          <p className="editorial-kicker">Course Enrollment</p>
+          <h1 className="mt-2 font-heading text-3xl font-semibold sm:text-4xl">
             Enroll in Course
           </h1>
-          <p className="text-gray-500 mb-10 font-medium">
-            Complete your enrollment to start your professional learning journey.
+          <p className="mt-2 text-sm text-[var(--page-subtle)]">
+            Complete your enrollment to start your structured learning journey.
           </p>
 
-          {/* Selected Path */}
-          <div className="bg-green-50 border border-green-100 rounded-[2rem] p-8 mb-10">
-            <span className="text-[10px] font-black text-primary uppercase tracking-widest block mb-2 text-center">
+          <div className="mt-7 rounded-xl border border-primary/20 bg-sage/50 p-5">
+            <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
               Selected Career Path
             </span>
-            <h2 className="text-2xl font-extrabold text-primary text-center">
+            <h2 className="mt-1 font-heading text-2xl font-semibold">
               {title}
             </h2>
           </div>
 
-          {/* FORM */}
-          <form onSubmit={handleSubmit} className="space-y-8">
-
-            <div className="grid md:grid-cols-2 gap-8">
-              {/* Name */}
-              <div>
-                <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest block mb-2 ml-1">
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  value={form.name}
-                  onChange={(e) =>
-                    setForm({ ...form, name: e.target.value })
-                  }
-                  className="w-full bg-gray-50 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-green-300"
-                  placeholder="Ram Kurmi"
-                />
-                <span className="text-red-500 text-xs ml-1">
-                  {errors.name}
-                </span>
-              </div>
-
-              {/* Phone */}
-              <div>
-                <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest block mb-2 ml-1">
-                  Phone Number
-                </label>
-                <input
-                  type="text"
-                  value={form.phone}
-                  onChange={(e) =>
-                    setForm({ ...form, phone: e.target.value })
-                  }
-                  className="w-full bg-gray-50 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-green-300"
-                  placeholder="9876543210"
-                />
-                <span className="text-red-500 text-xs ml-1">
-                  {errors.phone}
-                </span>
-              </div>
-            </div>
-
-            {/* Email */}
-            <div>
-              <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest block mb-2 ml-1">
-                Email Address
-              </label>
-              <input
-                type="email"
-                value={form.email}
-                onChange={(e) =>
-                  setForm({ ...form, email: e.target.value })
-                }
-                className="w-full bg-gray-50 rounded-2xl px-5 py-4 outline-none focus:ring-2 focus:ring-green-300"
-                placeholder="ram@example.com"
-              />
-              <span className="text-red-500 text-xs ml-1">
-                {errors.email}
-              </span>
-            </div>
-
-            {/* Buttons */}
-            <div className="flex flex-col md:flex-row gap-4 pt-6">
-              <button
-                type="submit"
-                className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-5 rounded-2xl shadow-lg transition active:scale-95"
-              >
-                Confirm Enrollment
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigate(-1)}
-                className="px-10 py-5 rounded-2xl border border-gray-200 font-bold text-gray-400 hover:bg-gray-50 transition"
-              >
-                Cancel
+          {enrolled ? (
+            <div className="mt-8 rounded-xl border border-emerald-200 bg-emerald-50 p-6 text-center" role="status">
+              <span className="material-icons-round text-4xl text-emerald-600">check_circle</span>
+              <p className="mt-2 font-heading text-xl font-semibold text-emerald-950">Enrollment confirmed!</p>
+              <button type="button" onClick={() => navigate('/workspace/career-mgmt')} className="btn-primary mt-5">
+                Go to My Roadmaps →
               </button>
             </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="mt-8 space-y-6" noValidate>
+              <div className="grid gap-6 md:grid-cols-2">
+                <div>
+                  <label className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">
+                    Full Name
+                  </label>
+                  <input
+                    type="text"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    className="input-modern"
+                    placeholder="Your full name"
+                  />
+                  {errors.name && <span className="mt-1.5 block text-xs font-medium text-rose-600">{errors.name}</span>}
+                </div>
 
-          </form>
+                <div>
+                  <label className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">
+                    Phone Number
+                  </label>
+                  <input
+                    type="text"
+                    value={form.phone}
+                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                    className="input-modern"
+                    placeholder="10-digit phone number"
+                  />
+                  {errors.phone && <span className="mt-1.5 block text-xs font-medium text-rose-600">{errors.phone}</span>}
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  className="input-modern"
+                  placeholder="you@example.com"
+                />
+                {errors.email && <span className="mt-1.5 block text-xs font-medium text-rose-600">{errors.email}</span>}
+              </div>
+
+              <div className="flex flex-col gap-3 pt-4 sm:flex-row">
+                <button type="submit" className="btn-primary flex-1 py-3.5">
+                  Confirm Enrollment →
+                </button>
+                <button type="button" onClick={() => navigate(-1)} className="btn-secondary px-8 py-3.5">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </main>
       <UserFooter />

@@ -14,16 +14,19 @@ import PublicRoute from './components/guards/PublicRoute'
 // NotFound
 import NotFound from './pages/NotFound'
 import PathPilotIntro from './components/shared/PathPilotIntro'
-import ThemeToggle from './components/shared/ThemeToggle'
+import CareerWelcomeModal from './components/shared/CareerWelcomeModal'
+import PilotFriendWidget from './components/shared/PilotFriendWidget'
 import LegacyRouteRedirect from './components/shared/LegacyRouteRedirect'
 
 function AppRoutes() {
   const { pathname } = useLocation()
+  const isHome = pathname === '/'
 
   return (
     <>
       <PathPilotIntro />
-      <ThemeToggle />
+      {isHome && <CareerWelcomeModal />}
+      <PilotFriendWidget />
       <div key={pathname} className="route-transition">
         <Routes>
 

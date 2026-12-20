@@ -2,25 +2,26 @@ import AdminSidebar from '../../components/admin/AdminSidebar'
 
 export default function AdminManageHome() {
   return (
-    <div className="flex h-screen bg-gray-50 overflow-hidden">
+    <div className="flex min-h-screen bg-[var(--page-bg)] text-[var(--page-fg)]">
       <AdminSidebar />
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-16 bg-white border-b flex items-center px-6">
-          <h1 className="font-bold text-lg text-gray-800">Manage Home Page</h1>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-10 flex h-16 items-center border-b border-[var(--page-border)] bg-[var(--page-card)]/90 px-6 backdrop-blur-md">
+          <h1 className="font-heading text-xl font-semibold">Manage Home Page</h1>
         </header>
-        <main className="flex-1 overflow-y-auto p-8">
-          <div className="bg-white p-6 rounded-2xl shadow-sm border max-w-3xl">
-            <h2 className="text-xl font-bold mb-6">Hero Section Content</h2>
-            <div className="space-y-4">
+        <main className="flex-1 p-6 lg:p-10">
+          <div className="max-w-3xl rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] p-6 sm:p-8">
+            <p className="editorial-kicker">Public Website CMS</p>
+            <h2 className="mt-1 mb-6 font-heading text-2xl font-semibold">Hero Section Content</h2>
+            <div className="space-y-5">
               <div>
-                <label className="block text-sm font-semibold mb-1">Main Heading</label>
-                <input type="text" className="w-full border rounded-lg px-4 py-2" defaultValue="Start Your IT Career Journey with Guidance" />
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[var(--page-subtle)]">Main Heading</label>
+                <input type="text" className="input-modern" defaultValue="Learn with a map, not a maze of tabs." />
               </div>
               <div>
-                <label className="block text-sm font-semibold mb-1">Sub Title</label>
-                <textarea className="w-full border rounded-lg px-4 py-2" rows="3" defaultValue="Explore career roadmaps, discover skill gaps, and get industry guidance..."></textarea>
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[var(--page-subtle)]">Sub Title</label>
+                <textarea className="input-modern resize-none" rows="3" defaultValue="PathPilot organizes career skills into structured courses—combining handpicked YouTube lessons, PDF study guides, and stage quizzes." />
               </div>
-              <button className="px-6 py-2 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700">Save Changes</button>
+              <button type="button" className="btn-primary">Save Changes</button>
             </div>
           </div>
         </main>

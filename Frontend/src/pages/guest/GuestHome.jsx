@@ -1,142 +1,771 @@
-import { apiFetch } from '@/api';
-import { useEffect, useState } from 'react'
+import { apiFetch } from '@/api'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import {
+  ArrowRight,
+  Award,
+  BookOpen,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  ExternalLink,
+  NotebookPen,
+  PlayCircle,
+  SearchCheck,
+  ShieldCheck,
+  Sparkles,
+  Users
+} from 'lucide-react'
 import GuestNavbar from '../../components/guest/GuestNavbar'
 import GuestFooter from '../../components/guest/GuestFooter'
-import Reveal from '../../components/shared/Reveal'
-import AmbientVideo from '../../components/shared/AmbientVideo'
-import heroVideo from '../../assets/PathPilot_brand_intro_video.mp4'
-import heroPoster from '../../assets/pathpilot-home-poster.jpg'
+import { Skeleton } from '../../components/ui'
+import { YouTubeLogo } from '../../components/shared/PlatformIcons'
 
-const steps = [
-  { label: 'Discover', detail: 'Choose a direction that fits', icon: 'explore' },
-  { label: 'Learn', detail: 'Build the foundations', icon: 'menu_book' },
-  { label: 'Practice', detail: 'Apply what you know', icon: 'draw' },
-  { label: 'Build', detail: 'Make work that matters', icon: 'construction' },
-  { label: 'Achieve', detail: 'Move into your next role', icon: 'flag' },
+const STREAM_ACCENTS = [
+  'from-[#FF6A2B]/30 to-[#5B3DF0]/30',
+  'from-[#1F9D6B]/30 to-[#2838C8]/30',
+  'from-[#E0A100]/30 to-[#FF6A2B]/30',
+  'from-[#5B3DF0]/30 to-[#D7F36B]/20',
+  'from-[#2838C8]/30 to-[#F3A8A0]/30',
+  'from-[#F3A8A0]/30 to-[#5B3DF0]/30'
+]
+
+const BADGE_TONES = [
+  'bg-[#FF6A2B]/15 text-[#FF6A2B]',
+  'bg-[#1F9D6B]/15 text-[#1F9D6B]',
+  'bg-[#5B3DF0]/15 text-[#5B3DF0]',
+  'bg-[#2838C8]/15 text-[#2838C8]',
+  'bg-[#D6323A]/15 text-[#D6323A]',
+  'bg-[#E0A100]/15 text-[#B47D00]'
+]
+
+const RESEARCH_PILLARS = [
+  {
+    step: '01',
+    title: 'Researched from real learner experiences',
+    body: 'Our team studies what top students, self-taught devs, and exam rankers actually watch and practice—filtering out clickbait and outdated playlists.',
+    tint: 'bg-[#FF6A2B]/10 border-[#FF6A2B]/30',
+    iconBg: 'bg-[#FF6A2B] text-white',
+    icon: SearchCheck
+  },
+  {
+    step: '02',
+    title: 'Every source & creator is credited',
+    body: 'Whether a lesson comes from a YouTube educator, MIT OCW, or official docs, we display the creator’s name, face, and direct link—never claiming their work.',
+    tint: 'bg-[#5B3DF0]/10 border-[#5B3DF0]/30',
+    iconBg: 'bg-[#5B3DF0] text-white',
+    icon: Users
+  },
+  {
+    step: '03',
+    title: 'Structured into notes, quizzes & careers',
+    body: 'Turn scattered free videos into a real career plan with phase-by-phase roadmaps, personal study notes, quizzes, and completion certificates.',
+    tint: 'bg-[#D7F36B]/30 border-[#1F9D6B]/30',
+    iconBg: 'bg-[#0E1220] text-[#D7F36B]',
+    icon: NotebookPen
+  }
+]
+
+const FREE_FEATURES = [
+  'Explore live career roadmaps across all streams',
+  'Access verified free YouTube & web resources with creator credits',
+  'Personal study notes, progress tracking & phase quizzes',
+  'Daily AI Career Discovery & 3D Pilot chat'
+]
+
+const PRO_FEATURES = [
+  'Everything in Free',
+  '8× higher daily AI Discovery (40/day) & Assistant (120/day) powers',
+  '25 personalized AI roadmaps/day + Pro Deep Study & Exam Readiness prompts',
+  'Test Mode only — ₹199 / 30 days (no real charge)'
 ]
 
 export default function GuestHome() {
   const [paths, setPaths] = useState([])
+  const [categories, setCategories] = useState([])
+  const [resources, setResources] = useState([])
+  const [stories, setStories] = useState([])
+  const [activeCategory, setActiveCategory] = useState('All')
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-  const [attempt, setAttempt] = useState(0)
+  const [spotlightIndex, setSpotlightIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
+
+  const token = localStorage.getItem('token')
+  const role = localStorage.getItem('userRole')
+  const startTarget = token ? (role === 'admin' ? '/admin/dashboard' : '/workspace/discover') : '/register'
+  const plansTarget = token ? '/workspace/plans' : '/register'
+  const discordUrl = import.meta.env.VITE_DISCORD_URL || 'https://discord.com'
 
   useEffect(() => {
     const controller = new AbortController()
-    apiFetch('/api/paths', { signal: controller.signal })
-      .then(async response => {
-        if (!response.ok) throw new Error('Career roadmaps are unavailable right now.')
-        return response.json()
+    Promise.all([
+      apiFetch('/api/paths', { signal: controller.signal }).then((r) => (r.ok ? r.json() : [])),
+      apiFetch('/api/career/categories', { signal: controller.signal }).then((r) => (r.ok ? r.json() : [])),
+      apiFetch('/api/resources?verificationStatus=verified&limit=12', { signal: controller.signal }).then((r) => (r.ok ? r.json() : { items: [] })),
+      apiFetch('/api/stories', { signal: controller.signal }).then((r) => (r.ok ? r.json() : []))
+    ])
+      .then(([pathData, catData, resData, storyData]) => {
+        setPaths(Array.isArray(pathData) ? pathData : [])
+        setCategories(Array.isArray(catData) ? catData : [])
+        setResources(Array.isArray(resData?.items) ? resData.items : [])
+        setStories(Array.isArray(storyData) ? storyData : [])
       })
-      .then(data => setPaths(Array.isArray(data) ? data : []))
-      .catch(fetchError => { if (fetchError.name !== 'AbortError') setError(fetchError.message) })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+      .catch(() => {})
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
     return () => controller.abort()
-  }, [attempt])
+  }, [])
 
-  const retryPaths = () => {
-    setLoading(true)
-    setError('')
-    setAttempt(value => value + 1)
-  }
+  const spotlightItems = useMemo(() => {
+    const fromPaths = paths.slice(0, 6).map((p) => {
+      const firstLink = p.phases?.[0]?.links?.[0]
+      return {
+        id: `path-${p._id}`,
+        kind: 'Verified Roadmap',
+        title: p.title,
+        subtitle: p.category || p.stream || 'Career Path',
+        description: p.description,
+        image: p.image || '',
+        url: `/roadmap/${p._id}`,
+        external: false,
+        isYouTube: (firstLink?.url || '').includes('youtube') || (firstLink?.url || '').includes('youtu.be'),
+        extraLabel: firstLink?.title || `${p.phases?.length || 0} stages`
+      }
+    })
+    const fromResources = resources.slice(0, 6).map((r) => ({
+      id: `res-${r._id}`,
+      kind: r.type === 'video' ? 'Verified Video' : 'Verified Resource',
+      title: r.title,
+      subtitle: r.stream || r.category,
+      description: r.description,
+      image: '',
+      url: r.url,
+      external: true,
+      isYouTube: r.type === 'video' || (r.url || '').includes('youtube') || (r.url || '').includes('youtu.be'),
+      extraLabel: r.source
+    }))
+    return [...fromPaths, ...fromResources]
+  }, [paths, resources])
+
+  useEffect(() => {
+    if (paused || spotlightItems.length <= 1) return undefined
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduced) return undefined
+    const timer = window.setInterval(() => {
+      setSpotlightIndex((i) => (i + 1) % spotlightItems.length)
+    }, 4500)
+    return () => window.clearInterval(timer)
+  }, [paused, spotlightItems.length])
+
+  const currentSpotlight = spotlightItems[spotlightIndex % Math.max(spotlightItems.length, 1)] || null
+
+  const filteredPaths = useMemo(() => {
+    if (activeCategory === 'All') return paths
+    return paths.filter(
+      (p) => (p.stream || p.category || '').toLowerCase() === activeCategory.toLowerCase()
+    )
+  }, [paths, activeCategory])
+
+  const streamGallery = useMemo(() => {
+    const sourceList = categories.length ? categories.slice(0, 6) : paths.slice(0, 6)
+    return sourceList.map((item, idx) => {
+      const catName = item.name || item.category || item.title
+      const matchingPath = paths.find(
+        (p) =>
+          (p.stream || '').toLowerCase() === catName.toLowerCase() ||
+          (p.category || '').toLowerCase() === catName.toLowerCase()
+      ) || paths[idx]
+      return {
+        role: catName,
+        env: item.description ? item.description.slice(0, 44) : `${matchingPath?.phases?.length || 0} stages · Free`,
+        query: catName,
+        accent: STREAM_ACCENTS[idx % STREAM_ACCENTS.length],
+        img: matchingPath?.image || ''
+      }
+    })
+  }, [categories, paths])
+
+  const platformSources = useMemo(() => {
+    const seen = new Set()
+    const list = []
+    for (const r of resources) {
+      const label = r.source || r.title
+      if (label && !seen.has(label)) {
+        seen.add(label)
+        list.push({ name: label, yt: r.type === 'video' || (r.url || '').includes('youtube') })
+      }
+    }
+    return list.length ? list : [{ name: 'Verified Open Resources', yt: false }]
+  }, [resources])
+
+  const creditedSources = useMemo(() => {
+    return resources.slice(0, 6).map((r, idx) => ({
+      id: r._id,
+      name: r.title,
+      channel: r.source || r.category || 'Verified Source',
+      topic: r.stream || r.category || 'Free Learning',
+      why: r.description,
+      badgeBg: BADGE_TONES[idx % BADGE_TONES.length],
+      url: r.url,
+      isYouTube: r.type === 'video' || (r.url || '').includes('youtube') || (r.url || '').includes('youtu.be')
+    }))
+  }, [resources])
 
   return (
-    <div className="min-h-screen bg-background-light text-neutral-text-strong">
+    <div className="cerebral-mesh paper-grain min-h-screen text-[var(--ink)]">
       <GuestNavbar />
+
       <main>
-        <section className="relative isolate overflow-hidden border-b border-white/10 bg-[#0b1020]">
-          <AmbientVideo src={heroVideo} poster={heroPoster} className="-z-10" />
-          <div className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(90deg,rgba(11,16,32,.94)_0%,rgba(11,16,32,.76)_48%,rgba(11,16,32,.45)_100%)]" />
-          <div className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-t from-[#0b1020]/55 via-transparent to-[#0b1020]/20" />
-          <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-14 px-6 py-16 md:px-10 md:py-24 lg:grid-cols-[1.05fr_.95fr] lg:px-12 lg:py-28">
-            <div className="max-w-2xl">
-              <p className="mb-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[.2em] text-violet-200"><span className="h-px w-9 bg-fuchsia-400" />Your Path · Your Pace · Real Progress</p>
-              <h1 className="hero-heading max-w-xl text-5xl font-semibold leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-7xl">Your career roadmap starts here.</h1>
-              <p className="mt-7 max-w-xl text-base leading-7 text-white/80 sm:text-lg">
-                Learn, build, and grow with focused roadmaps, practical learning materials, and progress you can see.
-              </p>
-              <form action="/career-paths" className="mt-8 flex max-w-xl flex-col gap-2 rounded-2xl border border-white/25 bg-white p-2 shadow-xl sm:flex-row">
-                <label className="flex min-w-0 flex-1 items-center gap-3 px-3">
-                  <span className="material-icons-round text-xl text-neutral-text-subtle" aria-hidden="true">search</span>
-                  <input name="q" className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none placeholder:text-neutral-text-subtle" placeholder="What would you like to become?" aria-label="Career goal" />
-                </label>
-                <button className="rounded bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark" type="submit">Find my path <span aria-hidden="true">→</span></button>
-              </form>
-              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
-                <Link className="text-violet-200 hover:text-white hover:underline" to="/career-paths">Explore roadmaps <span aria-hidden="true">↗</span></Link>
-                <Link className="text-white/75 hover:text-white" to="/features">Explore how it works <span aria-hidden="true">↗</span></Link>
-              </div>
-              <p className="mt-4 text-xs font-medium tracking-wide text-white/65">A clear next step for the future you want.</p>
+        {/* 1. CEREBRAL BOLD-TYPOGRAPHIC HERO */}
+        <section className="cerebral-dark relative overflow-hidden border-b border-white/10 py-14 md:py-24">
+          <div className="relative z-10 mx-auto max-w-[1360px] px-5 md:px-8">
+            {/* Top Status & YouTube Credibility Pill */}
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
+                <YouTubeLogo className="h-3.5 w-5" />
+                <span>YouTube &amp; Free Web Courses</span>
+                <span className="text-[#D7F36B]">· 100% Creator-Credited</span>
+              </span>
+              <span className="font-mono-label inline-flex items-center gap-1.5 rounded-full border border-[#D7F36B]/30 bg-[#D7F36B]/10 px-3.5 py-1.5 text-[10px] text-[#D7F36B]">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                {loading ? 'SYNCING CATALOG…' : `${paths.length} ROADMAPS · ${resources.length} FREE SOURCES`}
+              </span>
             </div>
 
-            <div className="relative mx-auto w-full max-w-xl lg:ml-auto">
-              <div className="absolute -right-4 -top-5 h-28 w-28 rounded-full bg-violet-400/50 blur-3xl" />
-              <div className="relative rounded-3xl border border-white/70 bg-white/95 p-6 shadow-2xl shadow-black/20 backdrop-blur sm:p-9">
-                <div className="flex items-start justify-between gap-4 border-b border-neutral-border pb-5">
-                  <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-neutral-text-subtle">A learning journey</p><h2 className="mt-2 text-2xl font-medium">From curious to career-ready</h2></div>
-                  <span className="material-icons-round text-3xl text-clay" aria-hidden="true">explore</span>
-                </div>
-                <ol className="mt-6 space-y-0">
-                  {steps.map((step, index) => (
-                    <li className="atlas-step relative flex gap-4 pb-6 last:pb-0" key={step.label} style={{ '--step-delay': `${index * 100}ms` }}>
-                      {index < steps.length - 1 && <span className="atlas-route-line absolute left-[19px] top-10 h-[calc(100%-1.7rem)] border-l border-dashed border-primary/35" aria-hidden="true" />}
-                      <span className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center border ${index === 0 ? 'border-primary bg-primary text-white' : 'border-neutral-border bg-background-light text-primary'}`}><span className="material-icons-round text-lg" aria-hidden="true">{step.icon}</span></span>
-                      <div className="flex flex-1 items-center justify-between gap-3 border-b border-neutral-border pb-5 last:border-0">
-                        <div><h3 className="font-semibold">{step.label}</h3><p className="mt-1 text-sm text-neutral-text-subtle">{step.detail}</p></div>
-                        <span className="text-xs font-medium text-neutral-text-subtle">0{index + 1}</span>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-                <div className="mt-5 flex items-center justify-between border-t border-neutral-border pt-4 text-xs text-neutral-text-subtle"><span>One step at a time</span><span className="font-semibold text-primary">Your pace, your path</span></div>
+            {/* Oversized Bold Typographic Headline */}
+            <div className="mx-auto mt-8 max-w-5xl text-center">
+              <h1 className="hero-heading font-display text-[clamp(2.85rem,7.2vw,6.2rem)] font-extrabold leading-[0.92] tracking-[-0.045em] text-white">
+                Learn{' '}
+                <span className="bg-gradient-to-r from-[#FF6A2B] via-[#F3A8A0] to-[#D7F36B] bg-clip-text text-transparent">
+                  anything.
+                </span>
+                <br />
+                Build your career{' '}
+                <span className="font-serif-accent font-normal text-[#D7F36B]">for free.</span>
+              </h1>
+
+              <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-white/75 sm:text-lg">
+                Everything you want to learn—from <strong className="text-white">Coding, AI &amp; Design</strong> to{' '}
+                <strong className="text-white">Medical, CA &amp; UPSC</strong>. Our team researches real learner experiences to collect the best YouTube videos and free websites into one structured workspace—always crediting the original creators.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+                <Link
+                  to={startTarget}
+                  className="group inline-flex h-13 items-center justify-center rounded-full bg-[#FF6A2B] px-8 text-sm font-bold text-white shadow-[0_12px_30px_rgba(255,106,43,0.35)] transition hover:-translate-y-0.5 hover:bg-[#E24F12]"
+                >
+                  Start learning free
+                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+                <Link
+                  to="/path-finder"
+                  className="inline-flex h-13 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-7 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
+                >
+                  <Compass className="h-4 w-4 text-[#D7F36B]" />
+                  Take Path Finder
+                </Link>
               </div>
-              <div className="absolute -bottom-5 -left-4 hidden border border-neutral-border bg-sage px-4 py-3 text-sm font-medium text-primary sm:block">A map for what comes next.</div>
+            </div>
+
+            {/* Multi-Color Career Stream Visual Strip (Dynamic from DB) */}
+            <div className="mt-14 grid gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+              {loading
+                ? Array.from({ length: 6 }).map((_, idx) => (
+                    <Skeleton key={idx} className="h-48 rounded-2xl bg-white/10" />
+                  ))
+                : streamGallery.map((item) => (
+                    <Link
+                      key={item.role}
+                      to={`/career-paths?q=${encodeURIComponent(item.query)}`}
+                      className="group cerebral-card relative overflow-hidden rounded-2xl border border-white/15 bg-[#141A2E] text-left"
+                    >
+                      <div className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${item.accent} opacity-40 transition group-hover:opacity-75`} />
+                      <div className="relative aspect-[4/3] overflow-hidden bg-[#0E1220]">
+                        {item.img ? (
+                          <img
+                            src={item.img}
+                            alt={item.role}
+                            loading="lazy"
+                            className="h-full w-full object-cover opacity-85 transition duration-300 group-hover:scale-105 group-hover:opacity-100"
+                          />
+                        ) : (
+                          <div className="flex h-full items-center justify-center text-white/60">
+                            <Compass className="h-8 w-8" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="relative p-3.5">
+                        <p className="truncate font-display text-sm font-bold leading-snug text-white">{item.role}</p>
+                        <p className="mt-1 truncate font-mono-label text-[9px] text-white/65">{item.env}</p>
+                      </div>
+                    </Link>
+                  ))}
             </div>
           </div>
         </section>
 
-        <Reveal><section className="mx-auto max-w-7xl px-6 py-16 md:px-10 md:py-20 lg:px-12">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-clay">Choose a direction</p><h2 className="mt-2 text-3xl font-medium sm:text-4xl">Popular career paths</h2><p className="mt-2 text-sm text-neutral-text-subtle">Explore a starting point. Your roadmap can change as you do.</p></div>
-            <Link className="text-sm font-semibold text-primary hover:underline" to="/career-paths">View all roadmaps <span aria-hidden="true">→</span></Link>
-          </div>
-          {loading ? <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Loading career roadmaps" aria-busy="true">{[0, 1, 2, 3].map(index => <div key={index} className="border border-neutral-border bg-white p-4"><div className="skeleton h-32"/><div className="skeleton mt-4 h-5 w-2/3"/><div className="skeleton mt-3 h-4 w-1/2"/></div>)}</div> : error ? <div className="mt-8 border border-neutral-border bg-white p-6" role="alert"><p className="text-sm text-neutral-text-subtle">{error}</p><button type="button" onClick={retryPaths} className="mt-3 text-sm font-semibold text-primary hover:underline">Try again</button></div> : paths.length ? <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {paths.slice(0, 4).map((path, index) => (
-              <Link to={path._id ? `/roadmap/${path._id}` : '/career-paths'} key={path._id || path.title} className="path-card group border border-neutral-border bg-white">
-                <div className="flex h-36 items-center justify-center overflow-hidden bg-sage/40 p-3">{path.image ? <img src={path.image} alt="" className="h-full w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105" loading="lazy" /> : <span className="material-icons-round text-4xl text-primary/60" aria-hidden="true">alt_route</span>}</div>
-                <div className="p-5"><div className="flex items-center justify-between gap-2"><span className="text-[10px] font-semibold uppercase tracking-[.14em] text-clay">{path.category || 'Career path'}</span><span className="text-xs text-neutral-text-subtle">0{index + 1}</span></div><h3 className="mt-2 text-xl font-medium leading-tight">{path.title}</h3><p className="mt-3 text-xs text-neutral-text-subtle">{path.phases?.length ? `${path.phases.length} learning stages` : 'Explore this career route'}</p><span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">Explore route <span aria-hidden="true">→</span></span></div>
-              </Link>
+        {/* 2. INFINITE SOURCE & PLATFORM MARQUEE (Dynamic from DB) */}
+        <section className="overflow-hidden border-b border-[var(--line)] bg-[#D7F36B] py-3.5 text-[#0E1220]" aria-label="Curated free platforms">
+          <div className="animate-marquee items-center gap-10 whitespace-nowrap">
+            {[...platformSources, ...platformSources].map((src, idx) => (
+              <div key={`${src.name}-${idx}`} className="inline-flex items-center gap-2.5 text-xs font-extrabold uppercase tracking-[0.12em]">
+                {src.yt ? <YouTubeLogo className="h-3.5 w-5" /> : <Sparkles className="h-3.5 w-3.5 text-[#5B3DF0]" />}
+                <span>{src.name}</span>
+                <span className="opacity-35">•</span>
+              </div>
             ))}
-          </div> : <div className="mt-8 border border-neutral-border bg-white px-6 py-10"><p className="font-medium">No roadmaps have been published yet.</p><p className="mt-2 text-sm text-neutral-text-subtle">Try the career finder to explore your interests, or check back when new routes are available.</p><Link to="/path-finder" className="mt-4 inline-flex text-sm font-semibold text-primary hover:underline">Open career finder →</Link></div>}
-        </section></Reveal>
+          </div>
+        </section>
 
-        <Reveal><section className="border-y border-neutral-border bg-white">
-          <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:px-10 lg:grid-cols-[.7fr_1.3fr] lg:px-12 lg:py-16">
-            <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-clay">Shared knowledge, stronger journeys</p><h2 className="mt-3 max-w-sm text-3xl font-medium sm:text-4xl">A place for knowledge worth passing on.</h2><p className="mt-4 max-w-md text-sm leading-6 text-neutral-text-subtle">Explore the kinds of notes, project work, and references learners can collect in one shared library.</p><Link to="/resources" className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">Visit the library <span aria-hidden="true">→</span></Link></div>
-            <div className="border-y border-neutral-border">
-              {[
-                ['PDF NOTES', 'Study guides and revision notes'],
-                ['PROJECTS', 'Reports, code, and work in progress'],
-                ['REFERENCES', 'External tutorials and useful links'],
-              ].map(([kind, title]) => <Link to="/resources" key={kind} className="group flex items-center justify-between gap-3 border-b border-neutral-border py-5 last:border-0"><div><p className="text-[10px] font-semibold tracking-[.16em] text-clay">{kind}</p><h3 className="mt-1 text-lg font-medium group-hover:text-primary">{title}</h3></div><span className="text-sm text-neutral-text-subtle" aria-hidden="true">↗</span></Link>)}
+        {/* 3. RESEARCH-BACKED CURATION STORY */}
+        <section className="cerebral-grid border-b border-[var(--line)] py-16 md:py-22">
+          <div className="mx-auto max-w-[1360px] px-5 md:px-8">
+            <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+              <div>
+                <p className="font-mono-label text-[#5B3DF0]">HOW WE CURATE · REAL LEARNER RESEARCH</p>
+                <h2 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-[var(--ink)] sm:text-5xl">
+                  Built from real user experiences,{' '}
+                  <span className="font-serif-accent font-normal text-[#FF6A2B]">not random links.</span>
+                </h2>
+              </div>
+              <p className="text-sm leading-7 text-[var(--ink-soft)] sm:text-base">
+                Instead of overwhelming you with 500 unverified tutorials, our research team tracks which YouTube playlists, official docs, and free portals real students actually use to crack jobs and exams—then turns them into guided courses.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-5 md:grid-cols-3">
+              {RESEARCH_PILLARS.map((pillar) => {
+                const Icon = pillar.icon
+                return (
+                  <div
+                    key={pillar.step}
+                    className={`cerebral-card rounded-3xl border p-7 ${pillar.tint}`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className={`flex h-11 w-11 items-center justify-center rounded-2xl ${pillar.iconBg}`}>
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="font-display text-3xl font-extrabold opacity-25">{pillar.step}</span>
+                    </div>
+                    <h3 className="mt-6 font-display text-xl font-extrabold text-[var(--ink)]">
+                      {pillar.title}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-6 text-[var(--ink-soft)]">
+                      {pillar.body}
+                    </p>
+                  </div>
+                )
+              })}
             </div>
           </div>
-        </section></Reveal>
+        </section>
 
-        <Reveal><section className="mx-auto max-w-7xl px-6 py-16 md:px-10 lg:px-12">
-          <div className="grid gap-8 border-l-2 border-clay pl-6 md:grid-cols-[.7fr_1.3fr] md:items-end md:gap-14 md:pl-8">
-            <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-clay">A steady way forward</p><h2 className="mt-3 text-3xl font-medium sm:text-4xl">Turn a big goal into your next small step.</h2></div>
-            <div className="grid gap-6 sm:grid-cols-3">
-              {[
-                ['01', 'Find direction', 'Compare career paths and see what each one asks of you.'],
-                ['02', 'Follow the route', 'Learn in stages with skills, practice, and useful references.'],
-                ['03', 'Build together', 'Share what you discover and keep moving with other learners.'],
-              ].map(([number, title, copy]) => <div key={number}><p className="text-xs font-semibold text-clay">{number}</p><h3 className="mt-2 text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-neutral-text-subtle">{copy}</p></div>)}
+        {/* 4. CREATORS & VIDEO MENTORS WE CREDIT (WITH PORTRAITS + YOUTUBE LOGO) */}
+        <section className="border-b border-[var(--line)] bg-[var(--surface)] py-16 md:py-22">
+          <div className="mx-auto max-w-[1360px] px-5 md:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--paper)] px-3 py-1">
+                  <YouTubeLogo className="h-3.5 w-5" />
+                  <span className="font-mono-label text-[10px] text-[var(--ink)]">CREATOR CREDIT WALL</span>
+                </div>
+                <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-5xl">
+                  The teachers behind the videos
+                </h2>
+                <p className="mt-2 max-w-2xl text-sm text-[var(--ink-soft)] sm:text-base">
+                  Every video course on PathPilot links back to its original creator. Here are some of the educators whose free lessons power our roadmaps.
+                </p>
+              </div>
+              <Link
+                to="/resources"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--ink)] px-5 py-2.5 text-xs font-bold text-[var(--ink)] transition hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+              >
+                Explore all credited sources <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {loading
+                ? Array.from({ length: 6 }).map((_, idx) => (
+                    <Skeleton key={idx} className="h-52 rounded-3xl" />
+                  ))
+                : creditedSources.map((creator) => (
+                    <a
+                      key={creator.id}
+                      href={creator.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group cerebral-card flex flex-col justify-between rounded-3xl border border-[var(--line)] bg-[var(--paper)] p-6 hover:border-[#FF6A2B]"
+                    >
+                      <div>
+                        <div className="flex items-center gap-4">
+                          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
+                            {creator.isYouTube ? <YouTubeLogo className="h-4 w-6" /> : <BookOpen className="h-5 w-5 text-[#FF6A2B]" />}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="truncate font-display text-lg font-extrabold text-[var(--ink)] group-hover:text-[#FF6A2B]">
+                              {creator.name}
+                            </h3>
+                            <div className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-soft)]">
+                              <span className="truncate">{creator.channel}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <span className={`mt-4 inline-block rounded-full px-3 py-1 text-[11px] font-bold ${creator.badgeBg}`}>
+                          {creator.topic}
+                        </span>
+                        <p className="mt-3 line-clamp-3 text-sm leading-6 text-[var(--ink-soft)]">
+                          {creator.why}
+                        </p>
+                      </div>
+
+                      <div className="mt-5 flex items-center justify-between border-t border-[var(--line)] pt-4 text-xs font-bold text-[var(--ink)]">
+                        <span>Full credit to original source</span>
+                        <ExternalLink className="h-3.5 w-3.5 text-[var(--ink-soft)] transition group-hover:text-[#FF6A2B]" />
+                      </div>
+                    </a>
+                  ))}
             </div>
           </div>
-        </section></Reveal>
+        </section>
+
+        {/* 5. LIVE COURSE & VIDEO SPOTLIGHT */}
+        <section
+          className="border-b border-[var(--line)] bg-[var(--paper)] py-16 md:py-20"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          <div className="mx-auto max-w-[1360px] px-5 md:px-8">
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="font-mono-label text-[#FF6A2B]">CURATED &amp; VERIFIED SPOTLIGHT</p>
+                <h2 className="mt-1.5 font-display text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+                  Trending roadmaps &amp; video lessons
+                </h2>
+              </div>
+
+              {spotlightItems.length > 1 && (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label="Previous spotlight"
+                    onClick={() => setSpotlightIndex((i) => (i - 1 + spotlightItems.length) % spotlightItems.length)}
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition hover:border-[#FF6A2B]"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next spotlight"
+                    onClick={() => setSpotlightIndex((i) => (i + 1) % spotlightItems.length)}
+                    className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] transition hover:border-[#FF6A2B]"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {loading ? (
+              <Skeleton className="h-72 w-full rounded-3xl" />
+            ) : currentSpotlight ? (
+              <div className="grid gap-6 lg:grid-cols-[1.35fr_0.65fr]">
+                <div
+                  key={currentSpotlight.id}
+                  className="route-transition flex flex-col justify-between overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-paper)] md:flex-row"
+                >
+                  <div className="relative flex min-h-[240px] items-center justify-center bg-[#0B0F1D] md:w-5/12">
+                    {currentSpotlight.image ? (
+                      <img src={currentSpotlight.image} alt={currentSpotlight.title} className="h-full w-full object-cover opacity-90" />
+                    ) : (
+                      <div className="flex flex-col items-center gap-3 p-6 text-center text-white">
+                        {currentSpotlight.isYouTube ? <YouTubeLogo className="h-10 w-14" /> : <PlayCircle className="h-12 w-12 text-[#FF6A2B]" strokeWidth={1.5} />}
+                        <span className="font-mono-label text-[10px] text-white/75">{currentSpotlight.extraLabel}</span>
+                      </div>
+                    )}
+                    <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#0E1220]/85 px-3 py-1 text-[10px] font-bold text-[#D7F36B] backdrop-blur-sm">
+                      <ShieldCheck className="h-3 w-3" /> Verified Source
+                    </span>
+                  </div>
+
+                  <div className="flex flex-1 flex-col justify-between p-6 sm:p-8">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        {currentSpotlight.isYouTube && <YouTubeLogo className="h-3.5 w-5" />}
+                        <p className="font-mono-label text-[10px] text-[#5B3DF0]">
+                          {currentSpotlight.kind} · {currentSpotlight.subtitle}
+                        </p>
+                      </div>
+                      <h3 className="mt-2.5 font-display text-2xl font-extrabold text-[var(--ink)]">
+                        {currentSpotlight.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-6 text-[var(--ink-soft)]">
+                        {currentSpotlight.description}
+                      </p>
+                    </div>
+
+                    <div className="mt-6 flex items-center justify-between gap-3 border-t border-[var(--line)] pt-4">
+                      <span className="text-xs text-[var(--ink-soft)]">
+                        Credited source: <strong className="text-[var(--ink)]">{currentSpotlight.extraLabel}</strong>
+                      </span>
+                      {currentSpotlight.external ? (
+                        <a
+                          href={currentSpotlight.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#FF6A2B] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#E24F12]"
+                        >
+                          Watch / Open <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      ) : (
+                        <Link
+                          to={currentSpotlight.url}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#0E1220] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#FF6A2B]"
+                        >
+                          Open roadmap <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Clickable Queue */}
+                <div className="flex flex-col divide-y divide-[var(--line)] overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)]">
+                  {spotlightItems.slice(0, 5).map((item, idx) => {
+                    const isCurrent = spotlightIndex % spotlightItems.length === idx
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setSpotlightIndex(idx)}
+                        className={`flex cursor-pointer items-center justify-between gap-3 px-5 py-3.5 text-left transition ${
+                          isCurrent ? 'bg-[#FF6A2B]/10' : 'hover:bg-[var(--paper)]'
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <p className="font-mono-label text-[10px] text-[#5B3DF0]">{item.subtitle}</p>
+                          <p className="truncate text-sm font-bold text-[var(--ink)]">{item.title}</p>
+                        </div>
+                        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${isCurrent ? 'bg-[#FF6A2B]' : 'bg-[var(--line)]'}`} />
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </section>
+
+        {/* 6. LIVE MULTI-STREAM ROADMAPS FROM MONGODB */}
+        <section className="border-b border-[var(--line)] bg-[var(--surface)] py-16 md:py-22">
+          <div className="mx-auto max-w-[1360px] px-5 md:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="font-mono-label text-[#FF6A2B]">ALL CAREER STREAMS</p>
+                <h2 className="mt-1.5 font-display text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-5xl">
+                  Pick a field. Start today.
+                </h2>
+              </div>
+              <Link to="/career-paths" className="text-sm font-bold text-[#5B3DF0] hover:underline">
+                View all roadmaps ({paths.length}) →
+              </Link>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-2">
+              {['All', ...categories.map((c) => c.name)].map((catName) => (
+                <button
+                  key={catName}
+                  type="button"
+                  onClick={() => setActiveCategory(catName)}
+                  className={`shrink-0 cursor-pointer rounded-full border px-4 py-2 text-xs font-bold transition ${
+                    activeCategory === catName
+                      ? 'border-[#0E1220] bg-[#0E1220] text-white'
+                      : 'border-[var(--line)] bg-[var(--paper)] text-[var(--ink-soft)] hover:border-[var(--ink)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {catName}
+                </button>
+              ))}
+            </div>
+
+            {loading ? (
+              <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {[1, 2, 3, 4, 5, 6].map((i) => <Skeleton key={i} className="h-64 rounded-3xl" />)}
+              </div>
+            ) : (
+              <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {filteredPaths.slice(0, 9).map((p) => (
+                  <Link
+                    key={p._id}
+                    to={`/roadmap/${p._id}`}
+                    className="group cerebral-card overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--paper)] hover:border-[#FF6A2B]"
+                  >
+                    {p.image && (
+                      <div className="aspect-[16/9] overflow-hidden bg-[var(--paper-2)]">
+                        <img src={p.image} alt={p.title} loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                      </div>
+                    )}
+                    <div className="p-6">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono-label text-[10px] text-[#5B3DF0]">
+                          {p.category || p.stream}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--surface)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--ink-soft)]">
+                          <BookOpen className="h-3 w-3 text-[#FF6A2B]" /> {p.phases?.length || 0} phases
+                        </span>
+                      </div>
+                      <h3 className="mt-2 font-display text-xl font-extrabold text-[var(--ink)] group-hover:text-[#FF6A2B]">
+                        {p.title}
+                      </h3>
+                      <p className="mt-2 line-clamp-2 text-sm text-[var(--ink-soft)]">{p.description}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* 6B. DYNAMIC LEARNER STORIES FROM DATABASE */}
+        <section className="cerebral-grid border-b border-[var(--line)] bg-[var(--paper)] py-16 md:py-20">
+          <div className="mx-auto max-w-[1360px] px-5 md:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="font-mono-label text-[#FF6A2B]">LEARNER STORIES · REAL EXPERIENCES</p>
+                <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-5xl">
+                  How students use <span className="font-serif-accent font-normal text-[#5B3DF0]">PathPilot.</span>
+                </h2>
+              </div>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--ink)] px-5 py-2.5 text-xs font-bold text-[var(--ink)] transition hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+              >
+                Share your story <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            {loading ? (
+              <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+                {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-56 rounded-3xl" />)}
+              </div>
+            ) : stories.length === 0 ? (
+              <div className="mt-8 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-8 text-center text-sm text-[var(--ink-soft)]">
+                No learner stories published yet.
+              </div>
+            ) : (
+              <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+                {stories.map((story) => (
+                  <article
+                    key={story._id}
+                    className="cerebral-card flex flex-col justify-between rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-paper)]"
+                  >
+                    <div>
+                      <span className="inline-block rounded-full bg-[#FF6A2B]/12 px-3 py-1 font-mono-label text-[10px] font-bold text-[#FF6A2B]">
+                        {story.stream}
+                      </span>
+                      <p className="mt-4 text-sm leading-6 text-[var(--ink)]">
+                        “{story.quote}”
+                      </p>
+                    </div>
+                    <div className="mt-5 border-t border-[var(--line)] pt-4">
+                      <p className="font-display text-sm font-extrabold text-[var(--ink)]">{story.name}</p>
+                      <p className="mt-0.5 text-xs text-[var(--ink-soft)]">{story.role}</p>
+                      {story.outcome && (
+                        <span className="mt-2 inline-block rounded-full bg-[#D7F36B]/50 px-2.5 py-0.5 text-[10px] font-bold text-[#0E1220]">
+                          {story.outcome}
+                        </span>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* 7. SUBSCRIPTION PLANS (TEST MODE) */}
+        <section id="pricing" className="cerebral-mesh border-b border-[var(--line)] py-16 md:py-20">
+          <div className="mx-auto max-w-[1040px] px-5 md:px-8">
+            <div className="text-center">
+              <p className="font-mono-label text-[#5B3DF0]">PLANS · TEST MODE</p>
+              <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-5xl">
+                Free courses for everyone
+              </h2>
+              <p className="mx-auto mt-2 max-w-lg text-sm text-[var(--ink-soft)]">
+                Every roadmap, note studio, and video link is free. Pro unlocks extra AI discovery powers in Razorpay Test Mode.
+              </p>
+            </div>
+
+            <div className="mt-10 grid gap-6 md:grid-cols-2">
+              <div className="cerebral-card flex flex-col justify-between rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-8">
+                <div>
+                  <h3 className="font-display text-2xl font-extrabold">Free</h3>
+                  <p className="mt-2 font-display text-4xl font-extrabold">₹0 <span className="text-sm font-normal text-[var(--ink-soft)]">/ forever</span></p>
+                  <ul className="mt-6 space-y-3 text-sm">
+                    {FREE_FEATURES.map((f) => (
+                      <li key={f} className="flex items-start gap-2.5">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[var(--success)]" /> {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <Link to={startTarget} className="mt-8 inline-flex h-11 w-full items-center justify-center rounded-full border border-[var(--ink)] text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--ink)] hover:text-[var(--paper)]">
+                  Start free
+                </Link>
+              </div>
+
+              <div className="cerebral-card cerebral-dark relative flex flex-col justify-between rounded-3xl border-2 border-[#FF6A2B] p-8 text-white">
+                <span className="font-mono-label absolute -top-3 right-6 rounded-full bg-[#D7F36B] px-3.5 py-0.5 text-[10px] font-bold text-[#0E1220]">
+                  TEST MODE
+                </span>
+                <div>
+                  <h3 className="font-display text-2xl font-extrabold">Pro Studio</h3>
+                  <p className="mt-2 font-display text-4xl font-extrabold">₹199 <span className="text-sm font-normal text-white/60">/ 30 days (test)</span></p>
+                  <ul className="mt-6 space-y-3 text-sm text-white/85">
+                    {PRO_FEATURES.map((f) => (
+                      <li key={f} className="flex items-start gap-2.5">
+                        <Award className="mt-0.5 h-4 w-4 shrink-0 text-[#D7F36B]" /> {f}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <Link to={plansTarget} className="mt-8 inline-flex h-11 w-full items-center justify-center rounded-full bg-[#FF6A2B] text-sm font-bold text-white transition hover:bg-[#E24F12]">
+                  Try Pro (Test Mode) →
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 8. DISCORD COMMUNITY */}
+        <section className="bg-[var(--surface)] py-14">
+          <div className="mx-auto max-w-[1040px] px-5 md:px-8">
+            <div className="cerebral-dark flex flex-col items-start justify-between gap-6 rounded-3xl border border-white/10 p-8 text-white sm:flex-row sm:items-center md:px-10">
+              <div>
+                <p className="font-mono-label text-[#D7F36B]">COMMUNITY · LEARN TOGETHER</p>
+                <h2 className="mt-1.5 font-display text-2xl font-extrabold sm:text-3xl">
+                  Discuss courses &amp; share your favorite creators
+                </h2>
+                <p className="mt-1.5 max-w-lg text-sm text-white/75">
+                  Recommend a YouTube playlist, ask roadmap doubts, and study alongside learners across every stream.
+                </p>
+              </div>
+              <a
+                href={discordUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#5865F2] px-6 text-sm font-bold text-white transition hover:bg-[#4752C4]"
+              >
+                Join Discord →
+              </a>
+            </div>
+          </div>
+        </section>
       </main>
+
       <GuestFooter />
     </div>
   )

@@ -18,6 +18,8 @@ import AdminManageFooter from '../pages/admin/AdminManageFooter'
 import AdminManageResources from '../pages/admin/AdminManageResources'
 import AdminNotifications from '../pages/admin/AdminNotifications'
 import AdminUserGroups from "../pages/admin/AdminUserGroup"
+import AdminAiQuizGenerator from '../pages/admin/AdminAiQuizGenerator'
+import AdminCategories from '../pages/admin/AdminCategories'
 
 export const adminRoutes = (
   <Route element={<ProtectedRoute requiredRole="admin" />}>
@@ -37,5 +39,7 @@ export const adminRoutes = (
     <Route path="/admin/manage-resources" element={<AdminManageResources />} />
     <Route path="/admin/notifications" element={<AdminNotifications />} />
     <Route path="/admin/user-groups/:id" element={<AdminUserGroups />} />
+    <Route path="/admin/ai-quizzes" element={<AdminAiQuizGenerator />} />
+    <Route path="/admin/categories" element={<AdminCategories />} />
   </Route>
 )

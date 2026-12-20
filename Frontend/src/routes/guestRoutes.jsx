@@ -1,6 +1,4 @@
 import { Route } from "react-router-dom"
-import PublicRoute from "../components/guards/PublicRoute"
-
 
 import GuestHome from '../pages/guest/GuestHome'
 import GuestAbout from '../pages/guest/GuestAbout'
@@ -13,7 +11,7 @@ import GuestRoadmapDetail from '../pages/guest/GuestRoadmapDetail'
 import PathFinder from '../pages/user/PathFinder'
 
 export const guestRoutes = (
-  <Route element={<PublicRoute />}>
+  <>
     <Route path="/" element={<GuestHome />} />
     <Route path="/about" element={<GuestAbout />} />
     <Route path="/features" element={<GuestFeatures />} />
@@ -23,5 +21,5 @@ export const guestRoutes = (
     <Route path="/contact" element={<GuestContact />} />
     <Route path="/course/:title" element={<GuestCourseDetail />} />
     <Route path="/path-finder" element={<PathFinder />} />
-  </Route>
+  </>
 )

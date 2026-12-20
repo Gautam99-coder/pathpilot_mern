@@ -22,6 +22,12 @@ import UserModule from "../pages/user/UserModule"
 import UserQuiz from "../pages/user/UserQuize"
 import CertificatePage from "../pages/user/CertificatePage"
 import PathFinder from "../pages/user/PathFinder"
+import UserOnboarding from "../pages/user/UserOnboarding"
+import UserCareerDiscovery from "../pages/user/UserCareerDiscovery"
+import UserMyPlan from "../pages/user/UserMyPlan"
+import UserAiAssistant from "../pages/user/UserAiAssistant"
+import UserPlans from "../pages/user/UserPlans"
+import UserNotes from '../pages/user/UserNotes'
 
 export const userRoutes = (
   <Route element={<ProtectedRoute requiredRole="user" />}>
@@ -47,6 +53,12 @@ export const userRoutes = (
       <Route path="/workspace/quiz" element={<UserQuiz />} />
       <Route path="/certificate" element={<CertificatePage />} />
       <Route path="/workspace/path-finder" element={<PathFinder />} />
+      <Route path="/workspace/onboarding" element={<UserOnboarding />} />
+      <Route path="/workspace/discover" element={<UserCareerDiscovery />} />
+      <Route path="/workspace/my-plan" element={<UserMyPlan />} />
+      <Route path="/workspace/assistant" element={<UserAiAssistant />} />
+      <Route path="/workspace/plans" element={<UserPlans />} />
+      <Route path="/workspace/notes" element={<UserNotes />} />
     </Route>
   </Route>
 )

@@ -1,31 +1,44 @@
-import { apiFetch } from '@/api';
-import { useCallback, useEffect, useState } from 'react'
+import { apiFetch } from '@/api'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import UserNavbar from '../../components/user/UserNavbar'
-import UserFooter from '../../components/user/UserFooter'
+import {
+  ArrowRight,
+  Award,
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  NotebookPen,
+  Pin,
+  Plus,
+  Sparkles
+} from 'lucide-react'
+import PathPilotGuide from '../../components/shared/PathPilotGuide'
+import { YouTubeLogo } from '../../components/shared/PlatformIcons'
 
-function LoadingRoadmaps() {
+function LoadingWorkspace() {
   return (
-    <div className="grid gap-4 md:grid-cols-2" aria-label="Loading your roadmaps" aria-busy="true">
-      {[0, 1].map(item => <div key={item} className="border border-neutral-border bg-white p-6">
-        <div className="skeleton h-4 w-1/3" />
-        <div className="skeleton mt-4 h-7 w-2/3" />
-        <div className="skeleton mt-8 h-2 w-full" />
-        <div className="skeleton mt-5 h-4 w-1/2" />
-      </div>)}
+    <div className="space-y-6" aria-label="Loading your workspace" aria-busy="true">
+      <div className="skeleton h-40 w-full rounded-3xl" />
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="skeleton h-44 rounded-3xl" />
+        <div className="skeleton h-44 rounded-3xl" />
+      </div>
     </div>
   )
 }
 
 export default function UserHome() {
   const [enrollments, setEnrollments] = useState([])
+  const [overview, setOverview] = useState(null)
+  const [notes, setNotes] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const sliderRef = useRef(null)
 
-  const fetchEnrollments = useCallback(async () => {
+  const loadWorkspace = useCallback(async () => {
     const token = localStorage.getItem('token')
     if (!token) {
-      setEnrollments([])
       setError('Your session has expired. Please sign in again.')
       setLoading(false)
       return
@@ -34,12 +47,20 @@ export default function UserHome() {
     setLoading(true)
     setError('')
     try {
-      const response = await apiFetch('/api/user/dashboard', {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      if (!response.ok) throw new Error('Your learning progress could not be loaded.')
-      const data = await response.json()
-      setEnrollments(Array.isArray(data) ? data : [])
+      const headers = { Authorization: `Bearer ${token}` }
+      const [enrollRes, overviewRes, notesRes] = await Promise.all([
+        apiFetch('/api/user/dashboard', { headers }),
+        apiFetch('/api/career/dashboard', { headers }),
+        apiFetch('/api/notes', { headers })
+      ])
+      if (!enrollRes.ok) throw new Error('Your learning progress could not be loaded.')
+      const enrollData = await enrollRes.json()
+      setEnrollments(Array.isArray(enrollData) ? enrollData : [])
+      if (overviewRes.ok) setOverview(await overviewRes.json())
+      if (notesRes.ok) {
+        const notesData = await notesRes.json()
+        setNotes(Array.isArray(notesData) ? notesData : [])
+      }
     } catch (fetchError) {
       setError(fetchError.message || 'Could not connect. Check your connection and try again.')
     } finally {
@@ -47,78 +68,331 @@ export default function UserHome() {
     }
   }, [])
 
-  useEffect(() => { fetchEnrollments() }, [fetchEnrollments])
+  useEffect(() => {
+    loadWorkspace()
+  }, [loadWorkspace])
 
-  const userName = localStorage.getItem('userName') || 'learner'
+  const scrollSlider = (direction) => {
+    if (!sliderRef.current) return
+    sliderRef.current.scrollBy({ left: direction * 340, behavior: 'smooth' })
+  }
+
+  const userName = localStorage.getItem('userName') || 'Learner'
+  const profile = overview?.profile
+  const activePlan = overview?.activePlan
+  const upcomingTasks = overview?.upcomingTasks || []
+  const earnedCerts = enrollments.filter((e) => e.certificateAwarded).length
 
   return (
-    <div className="min-h-screen bg-background-light text-neutral-text-strong">
-      <UserNavbar />
-      <main className="mx-auto max-w-7xl px-6 py-10 md:px-10 md:py-14 lg:px-12">
-        <header className="flex flex-col justify-between gap-5 border-b border-neutral-border pb-8 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[.16em] text-clay">Your workspace</p>
-            <h1 className="mt-2 text-4xl font-medium sm:text-5xl">Welcome back, {userName}.</h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-neutral-text-subtle">Pick up where you left off, or choose a new direction for your next chapter.</p>
-          </div>
-          <Link to="/workspace/career-paths" className="inline-flex items-center justify-center gap-2 self-start bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark sm:self-auto">Explore roadmaps <span aria-hidden="true">→</span></Link>
-        </header>
+    <main className="cerebral-grid mx-auto w-full max-w-[1360px] flex-1 px-5 py-8 md:px-10 md:py-10">
+      {error && (
+        <div className="mb-6 rounded-2xl border border-rose-300 bg-rose-50 px-5 py-4 text-sm font-medium text-rose-700">
+          {error}
+        </div>
+      )}
 
-        <section className="py-9" aria-labelledby="learning-heading">
-          <div className="mb-5 flex items-end justify-between gap-4">
-            <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-clay">Your progress</p><h2 id="learning-heading" className="mt-2 text-2xl font-medium">Continue learning</h2></div>
-            <Link to="/workspace/career-mgmt" className="text-sm font-semibold text-primary hover:underline">All roadmaps <span aria-hidden="true">→</span></Link>
-          </div>
+      {loading ? (
+        <LoadingWorkspace />
+      ) : (
+        <div className="space-y-8">
+          {/* 1. PRIORITY 1: CONTINUE LEARNING & ACTIVE PLAN HERO */}
+          <section className="cerebral-dark relative overflow-hidden rounded-3xl border border-white/10 p-7 text-white shadow-[var(--shadow-raised)] md:p-9">
+            <div className="grid items-center gap-8 lg:grid-cols-[1.35fr_auto]">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-[11px] font-semibold">
+                  <YouTubeLogo className="h-3.5 w-5" />
+                  <span className="text-[#D7F36B]">
+                    {profile?.stream ? `${profile.stream} · Studio` : 'Free Curated Career Studio'}
+                  </span>
+                </div>
 
-          {loading ? <LoadingRoadmaps /> : error ? (
-            <div className="border border-neutral-border bg-white px-6 py-8" role="alert">
-              <p className="font-semibold">We couldn’t load your progress.</p>
-              <p className="mt-2 text-sm text-neutral-text-subtle">{error}</p>
-              <button type="button" onClick={fetchEnrollments} className="mt-4 border border-primary px-4 py-2 text-sm font-semibold text-primary transition hover:bg-sage/40">Try again</button>
-            </div>
-          ) : enrollments.length === 0 ? (
-            <div className="grid gap-6 border border-neutral-border bg-white p-6 sm:grid-cols-[1fr_auto] sm:items-center sm:p-8">
-              <div><p className="text-sm font-semibold">Your learning map starts with one choice.</p><p className="mt-2 max-w-xl text-sm leading-6 text-neutral-text-subtle">Explore the available career roadmaps and choose a sequence of skills that fits your goals.</p></div>
-              <Link to="/workspace/career-paths" className="inline-flex items-center justify-center gap-2 border border-primary px-4 py-3 text-sm font-semibold text-primary transition hover:bg-sage/40">Browse career paths <span aria-hidden="true">→</span></Link>
-            </div>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-2">
-              {enrollments.map((enrollment, index) => {
-                const path = enrollment.careerPath
-                if (!path) return null
-                const phases = path.phases || []
-                const completedCount = enrollment.completedPhases?.length || 0
-                const progress = phases.length ? Math.round(completedCount / phases.length * 100) : Number(enrollment.progress || 0)
-                const nextPhase = phases.find(phase => !enrollment.completedPhases?.includes(phase._id))
-                return (
-                  <Link key={enrollment._id || path._id || index} to={`/workspace/progress/${path._id}`} className="group border border-neutral-border bg-white p-6 transition-colors hover:border-primary/50">
-                    <div className="flex items-start justify-between gap-4">
-                      <div><p className="text-[10px] font-semibold uppercase tracking-[.14em] text-clay">{path.category || 'Career roadmap'}</p><h3 className="mt-2 text-2xl font-medium group-hover:text-primary">{path.title}</h3></div>
-                      <span className="material-icons-round text-2xl text-primary" aria-hidden="true">alt_route</span>
+                <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight sm:text-5xl">
+                  Welcome back, <span className="text-[#FF6A2B]">{userName.split(' ')[0]}.</span>
+                </h1>
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-white/75 sm:text-base">
+                  {profile?.careerGoal
+                    ? `Current goal: ${profile.careerGoal}. Resume your active roadmap or capture study notes below.`
+                    : 'Resume your enrolled courses, check off your weekly learning plan, or explore new career paths.'}
+                </p>
+
+                {activePlan && (
+                  <div className="mt-5 max-w-lg rounded-2xl border border-white/15 bg-white/5 p-4">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-mono-label text-[#D7F36B]">ACTIVE LEARNING PLAN · {activePlan.title}</span>
+                      <span className="font-bold text-white">{activePlan.progress || 0}%</span>
                     </div>
-                    {nextPhase ? <p className="mt-5 text-sm text-neutral-text-subtle">Next milestone <span className="font-semibold text-neutral-text-strong">{nextPhase.title || nextPhase.name || `Stage ${completedCount + 1}`}</span></p> : <p className="mt-5 text-sm font-medium text-primary">All listed milestones complete</p>}
-                    <div className="mt-5 flex items-center justify-between text-xs text-neutral-text-subtle"><span>{completedCount} of {phases.length} milestones</span><span className="font-semibold text-primary">{progress}%</span></div>
-                    <div className="progress-bar mt-2" role="progressbar" aria-label={`${path.title} progress`} aria-valuenow={progress} aria-valuemin="0" aria-valuemax="100"><div className="progress-fill transition-[width] duration-500" style={{ width: `${progress}%` }} /></div>
-                    <div className="mt-5 flex justify-between border-t border-neutral-border pt-4 text-xs"><span className="text-neutral-text-subtle">{phases.length} learning milestones</span><span className="font-semibold text-primary">Continue route →</span></div>
-                  </Link>
-                )
-              })}
-            </div>
-          )}
-        </section>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#FF6A2B] to-[#D7F36B]"
+                        style={{ width: `${activePlan.progress || 0}%` }}
+                      />
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
+                      <span className="truncate text-white/70">
+                        {upcomingTasks[0] ? <>Next: <strong className="text-white">{upcomingTasks[0].title}</strong></> : 'All phases complete'}
+                      </span>
+                      <Link to="/workspace/my-plan" className="shrink-0 font-bold text-[#D7F36B] hover:underline">
+                        Open Plan →
+                      </Link>
+                    </div>
+                  </div>
+                )}
 
-        <section className="grid gap-8 border-t border-neutral-border py-8 md:grid-cols-2">
-          <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-clay">Keep exploring</p><h2 className="mt-2 text-2xl font-medium">Build momentum one step at a time.</h2><p className="mt-3 max-w-md text-sm leading-6 text-neutral-text-subtle">Your roadmap progress is saved as you complete milestones. Return to your map whenever you’re ready for the next one.</p></div>
-          <div className="divide-y divide-neutral-border border-y border-neutral-border">
-            {[
-              { to: '/workspace/career-paths', icon: 'alt_route', title: 'Career roadmaps', description: 'Compare available learning routes.' },
-              { to: '/workspace/resources', icon: 'library_books', title: 'Learning resources', description: 'Browse the current resource library.' },
-              { to: '/workspace/certificates', icon: 'verified', title: 'Certificates', description: 'View certificates linked to your learning.' },
-            ].map(item => <Link key={item.to} to={item.to} className="group flex items-center gap-4 py-4"><span className="material-icons-round text-xl text-primary" aria-hidden="true">{item.icon}</span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold group-hover:text-primary">{item.title}</span><span className="mt-1 block text-xs text-neutral-text-subtle">{item.description}</span></span><span className="text-neutral-text-subtle transition-transform group-hover:translate-x-1" aria-hidden="true">→</span></Link>)}
+                <div className="mt-6 flex flex-wrap gap-3">
+                  {enrollments[0]?.careerPath?._id ? (
+                    <Link
+                      to={`/workspace/progress/${enrollments[0].careerPath._id}`}
+                      className="inline-flex h-11 items-center gap-2 rounded-full bg-[#FF6A2B] px-6 text-xs font-bold text-white transition hover:bg-[#E24F12]"
+                    >
+                      Resume {enrollments[0].careerPath.title.slice(0, 26)}{enrollments[0].careerPath.title.length > 26 ? '…' : ''} <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  ) : (
+                    <Link
+                      to="/workspace/career-paths"
+                      className="inline-flex h-11 items-center gap-2 rounded-full bg-[#FF6A2B] px-6 text-xs font-bold text-white transition hover:bg-[#E24F12]"
+                    >
+                      Browse Career Roadmaps <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  )}
+                  <Link
+                    to="/workspace/notes"
+                    className="inline-flex h-11 items-center gap-2 rounded-full bg-[#D7F36B] px-5 text-xs font-bold text-[#0E1220] transition hover:bg-[#c7e652]"
+                  >
+                    <Plus className="h-4 w-4" />
+                    Study Note
+                  </Link>
+                  <Link
+                    to="/workspace/discover"
+                    className="inline-flex h-11 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 text-xs font-bold text-white transition hover:bg-white/20"
+                  >
+                    <Sparkles className="h-4 w-4 text-[#D7F36B]" />
+                    AI Discovery
+                  </Link>
+                </div>
+              </div>
+
+              <div className="hidden lg:block">
+                <PathPilotGuide size="sm" showOrbit={false} className="h-32 w-32" />
+              </div>
+            </div>
+          </section>
+
+          {/* 2. PRIORITY 2: ENROLLED COURSES & RECENT STUDY NOTES */}
+          <div className="grid gap-8 lg:grid-cols-[1.45fr_0.95fr]">
+            {/* Interactive Horizontal Learning Slider */}
+            <section className="min-w-0 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-paper)]">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="font-mono-label text-[#FF6A2B]">JUMP BACK IN</p>
+                  <h2 className="mt-1 font-display text-2xl font-extrabold text-[var(--ink)]">
+                    Your enrolled roadmaps
+                  </h2>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label="Slide left"
+                    onClick={() => scrollSlider(-1)}
+                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--paper)] hover:border-[#FF6A2B]"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Slide right"
+                    onClick={() => scrollSlider(1)}
+                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-[var(--paper)] hover:border-[#FF6A2B]"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                  <Link to="/workspace/career-paths" className="ml-1 text-xs font-bold text-[#5B3DF0] hover:underline">
+                    Browse all →
+                  </Link>
+                </div>
+              </div>
+
+              {enrollments.length === 0 ? (
+                <div className="mt-6 rounded-2xl border border-dashed border-[var(--line)] bg-[var(--paper)] p-8 text-center">
+                  <p className="font-display text-xl font-bold">No enrolled roadmaps yet.</p>
+                  <p className="mt-1.5 text-sm text-[var(--ink-soft)]">
+                    Explore multi-stream courses curated from YouTube &amp; top free portals.
+                  </p>
+                  <Link
+                    to="/workspace/career-paths"
+                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#0E1220] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#FF6A2B]"
+                  >
+                    Explore Roadmaps <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              ) : (
+                <div
+                  ref={sliderRef}
+                  className="no-scrollbar mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2"
+                >
+                  {enrollments.map((enr) => {
+                    const path = enr.careerPath
+                    const pct = enr.progress || 0
+                    return (
+                      <Link
+                        key={enr._id}
+                        to={`/workspace/progress/${path?._id}`}
+                        className="group cerebral-card flex w-[280px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-5 hover:border-[#FF6A2B]"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono-label text-[10px] text-[#5B3DF0]">
+                              {path?.category || 'Roadmap'}
+                            </span>
+                            <YouTubeLogo className="h-3 w-4" />
+                          </div>
+                          <h3 className="mt-2 line-clamp-2 font-display text-lg font-extrabold text-[var(--ink)] group-hover:text-[#FF6A2B]">
+                            {path?.title || 'Untitled Path'}
+                          </h3>
+                        </div>
+
+                        <div className="mt-5">
+                          <div className="flex items-center justify-between text-xs font-bold">
+                            <span className="text-[var(--ink-soft)]">Progress</span>
+                            <span className="text-[var(--ink)]">{pct}%</span>
+                          </div>
+                          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--line)]">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-[#FF6A2B] to-[#5B3DF0]"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#FF6A2B]">
+                            Resume learning <ArrowRight className="h-3.5 w-3.5" />
+                          </span>
+                        </div>
+                      </Link>
+                    )
+                  })}
+                </div>
+              )}
+            </section>
+
+            {/* Quick Study Notes Widget */}
+            <section className="flex flex-col justify-between rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-paper)]">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="font-mono-label text-[#5B3DF0]">STUDY DESK</p>
+                    <h2 className="mt-1 font-display text-2xl font-extrabold text-[var(--ink)]">
+                      Recent notes
+                    </h2>
+                  </div>
+                  <Link
+                    to="/workspace/notes"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0E1220] px-4 text-xs font-bold text-[#D7F36B] transition hover:bg-[#FF6A2B] hover:text-white"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> New
+                  </Link>
+                </div>
+
+                {notes.length === 0 ? (
+                  <div className="mt-6 rounded-2xl border border-dashed border-[var(--line)] bg-[var(--paper)] p-6 text-center">
+                    <NotebookPen className="mx-auto h-7 w-7 text-[#FF6A2B]" />
+                    <p className="mt-2 font-display text-base font-bold">No notes saved yet</p>
+                    <p className="mt-1 text-xs text-[var(--ink-soft)]">
+                      Jot down YouTube timestamps, key formulas, and roadmap takeaways.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="mt-4 space-y-2.5">
+                    {notes.slice(0, 4).map((note) => (
+                      <Link
+                        key={note._id}
+                        to="/workspace/notes"
+                        className="block rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-3.5 transition hover:border-[#5B3DF0]"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="truncate text-sm font-bold text-[var(--ink)]">
+                            {note.title || 'Untitled note'}
+                          </p>
+                          <div className="flex items-center gap-1.5">
+                            {note.tag && (
+                              <span className="rounded-full bg-[var(--surface)] px-2 py-0.5 text-[10px] font-bold text-[#5B3DF0]">
+                                {note.tag}
+                              </span>
+                            )}
+                            {note.pinned && <Pin className="h-3 w-3 text-[#FF6A2B]" />}
+                          </div>
+                        </div>
+                        <p className="mt-1 line-clamp-1 text-xs text-[var(--ink-soft)]">
+                          {note.content || 'Empty note — click to write'}
+                        </p>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <Link
+                to="/workspace/notes"
+                className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[#5B3DF0] hover:underline"
+              >
+                Open full Study Notes Studio →
+              </Link>
+            </section>
           </div>
-        </section>
-      </main>
-      <UserFooter />
-    </div>
+
+          {/* 3. PRIORITY 3: PROGRESS OVERVIEW STATS */}
+          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                label: 'Enrolled Roadmaps',
+                value: enrollments.length,
+                to: '/workspace/career-mgmt',
+                bg: 'bg-[#5B3DF0]/10 border-[#5B3DF0]/30',
+                accent: 'text-[#5B3DF0]',
+                icon: BookOpen
+              },
+              {
+                label: 'Study Notes',
+                value: notes.length,
+                to: '/workspace/notes',
+                bg: 'bg-[#D7F36B]/30 border-[#1F9D6B]/30',
+                accent: 'text-[#0E1220]',
+                icon: NotebookPen
+              },
+              {
+                label: 'Certificates',
+                value: earnedCerts,
+                to: '/workspace/certificates',
+                bg: 'bg-[var(--surface)] border-[var(--line)]',
+                accent: 'text-[var(--ink)]',
+                icon: Award
+              },
+              {
+                label: 'Career Profile',
+                value: profile?.onboardingCompleted ? 'Ready' : 'Setup',
+                to: '/workspace/onboarding',
+                bg: 'bg-[#FF6A2B]/10 border-[#FF6A2B]/30',
+                accent: 'text-[#FF6A2B]',
+                icon: Compass
+              }
+            ].map((item) => {
+              const Icon = item.icon
+              return (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  className={`cerebral-card flex items-center justify-between rounded-3xl border p-5 ${item.bg}`}
+                >
+                  <div>
+                    <p className="font-mono-label text-[10px] text-[var(--ink-soft)]">{item.label}</p>
+                    <p className={`mt-1.5 font-display text-3xl font-extrabold ${item.accent}`}>{item.value}</p>
+                  </div>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--surface)] text-[var(--ink)] shadow-sm">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                </Link>
+              )
+            })}
+          </section>
+        </div>
+      )}
+    </main>
   )
 }

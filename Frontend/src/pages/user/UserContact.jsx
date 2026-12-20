@@ -4,11 +4,17 @@ import UserNavbar from '../../components/user/UserNavbar'
 import UserFooter from '../../components/user/UserFooter'
 
 export default function UserContact() {
-  const [form, setForm] = useState({ fullName:'', email:'', subject:'', message:'' })
+  const [form, setForm] = useState({
+    fullName: localStorage.getItem('userName') || '',
+    email: localStorage.getItem('userEmail') || '',
+    subject: '',
+    message: ''
+  })
   const [errors, setErrors] = useState({})
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [serverError, setServerError] = useState('')
+
   const validate = async (e) => {
     e.preventDefault()
     const errs = {}
@@ -46,76 +52,90 @@ export default function UserContact() {
       setSubmitting(false)
     }
   }
+
   return (
-    <div className="bg-background-light text-gray-900 min-h-screen flex flex-col antialiased">
+    <div className="cerebral-grid flex min-h-screen flex-col bg-[var(--page-bg)] text-[var(--page-fg)] antialiased">
       <UserNavbar />
-      <section className="bg-gradient-to-br from-green-700 via-primary to-green-800 text-white py-16">
-        <div className="max-w-7xl mx-auto px-12">
-          <span className="bg-white/10 border border-white/20 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest">Member Support</span>
-          <h1 className="text-5xl font-bold mt-6 mb-4 tracking-tight">Get in Touch</h1>
-          <p className="text-green-100 max-w-2xl font-medium leading-relaxed">Have questions about your learning journey? We're here to help you succeed.</p>
+
+      <section className="cerebral-dark border-b border-white/10 py-12 md:py-16">
+        <div className="mx-auto max-w-7xl px-6 md:px-10 lg:px-12">
+          <p className="font-mono-label text-[#D7F36B]">LEARNER FEEDBACK &amp; COURSE REQUESTS</p>
+          <h1 className="hero-heading mt-3 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+            Suggest a course or <span className="font-serif-accent font-normal text-[#FF6A2B]">get support.</span>
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-white/75 sm:text-base">
+            Want to request a new skill roadmap, share a great YouTube playlist for us to verify, or ask a question? Send a note directly to the PathPilot curriculum team.
+          </p>
         </div>
       </section>
-      <main className="flex-grow py-16">
-        <div className="max-w-7xl mx-auto px-12">
-          <div className="grid lg:grid-cols-3 gap-12">
-            <div className="lg:col-span-2 bg-white rounded-[2.5rem] shadow-sm p-12 border border-gray-100">
-              <h2 className="text-3xl font-bold mb-8">Send us a message</h2>
+
+      <main className="flex-grow py-12">
+        <div className="mx-auto max-w-7xl px-6 md:px-10 lg:px-12">
+          <div className="grid gap-10 lg:grid-cols-[1.35fr_0.65fr]">
+            <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-paper)] sm:p-10">
+              <h2 className="font-heading text-2xl font-semibold">Send us a message</h2>
+
               {submitted ? (
-                <div className="text-center py-12">
-                  <span className="material-icons-round text-5xl text-green-500">check_circle</span>
-                  <h3 className="text-2xl font-bold mt-4">Message Sent!</h3>
-                  <p className="text-gray-500 mt-2">We'll get back to you shortly.</p>
+                <div className="mt-8 rounded-xl border border-emerald-200 bg-emerald-50 p-8 text-center" role="status">
+                  <span className="material-icons-round text-5xl text-emerald-600">check_circle</span>
+                  <h3 className="mt-4 font-heading text-2xl font-semibold text-emerald-950">Message Sent!</h3>
+                  <p className="mt-2 text-sm text-emerald-800">Our team will review your feedback or course suggestion shortly.</p>
+                  <button
+                    type="button"
+                    onClick={() => { setSubmitted(false); setForm(f => ({ ...f, subject: '', message: '' })) }}
+                    className="btn-secondary mt-6"
+                  >
+                    Send another message
+                  </button>
                 </div>
               ) : (
-                <form onSubmit={validate} className="space-y-8">
-                  <div className="grid md:grid-cols-2 gap-8">
+                <form onSubmit={validate} className="mt-6 space-y-6" noValidate>
+                  <div className="grid gap-6 md:grid-cols-2">
                     <div>
-                      <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest block mb-2">Full Name</label>
-                      <input type="text" value={form.fullName} onChange={e=>setForm({...form,fullName:e.target.value})} className="w-full bg-gray-50 border-none rounded-2xl px-5 py-4 focus:ring-2 focus:ring-primary/20 outline-none font-medium" placeholder="Ram Kurmi" />
-                      {errors.fullName && <span className="text-red-500 text-xs mt-1 block">{errors.fullName}</span>}
+                      <label className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">Full Name</label>
+                      <input type="text" value={form.fullName} onChange={e => setForm({ ...form, fullName: e.target.value })} className="input-modern" placeholder="Your name" />
+                      {errors.fullName && <span className="mt-1.5 block text-xs font-medium text-rose-600">{errors.fullName}</span>}
                     </div>
                     <div>
-                      <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest block mb-2">Email Address</label>
-                      <input type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} className="w-full bg-gray-50 border-none rounded-2xl px-5 py-4 focus:ring-2 focus:ring-primary/20 outline-none font-medium" placeholder="you@email.com" />
-                      {errors.email && <span className="text-red-500 text-xs mt-1 block">{errors.email}</span>}
+                      <label className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">Email Address</label>
+                      <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="input-modern" placeholder="you@email.com" />
+                      {errors.email && <span className="mt-1.5 block text-xs font-medium text-rose-600">{errors.email}</span>}
                     </div>
                   </div>
                   <div>
-                    <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest block mb-2">Subject</label>
-                    <input type="text" value={form.subject} onChange={e=>setForm({...form,subject:e.target.value})} className="w-full bg-gray-50 border-none rounded-2xl px-5 py-4 focus:ring-2 focus:ring-primary/20 outline-none font-medium" placeholder="How can we help?" />
-                    {errors.subject && <span className="text-red-500 text-xs mt-1 block">{errors.subject}</span>}
+                    <label className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">Subject / Course Request</label>
+                    <input type="text" value={form.subject} onChange={e => setForm({ ...form, subject: e.target.value })} className="input-modern" placeholder="e.g., Request: Docker & Kubernetes Roadmap" />
+                    {errors.subject && <span className="mt-1.5 block text-xs font-medium text-rose-600">{errors.subject}</span>}
                   </div>
                   <div>
-                    <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest block mb-2">Message</label>
-                    <textarea rows="5" value={form.message} onChange={e=>setForm({...form,message:e.target.value})} className="w-full bg-gray-50 border-none rounded-2xl px-5 py-4 focus:ring-2 focus:ring-primary/20 outline-none resize-none font-medium" placeholder="Your message..."></textarea>
-                    {errors.message && <span className="text-red-500 text-xs mt-1 block">{errors.message}</span>}
+                    <label className="mb-2 block text-xs font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">Message</label>
+                    <textarea rows="5" value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} className="input-modern resize-none" placeholder="Describe the course topic or question..." />
+                    {errors.message && <span className="mt-1.5 block text-xs font-medium text-rose-600">{errors.message}</span>}
                   </div>
-                  <button type="submit" disabled={submitting} className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-5 rounded-2xl shadow-xl transition-all active:scale-95 disabled:opacity-60">
-                    {submitting ? 'Submitting...' : 'Submit'}
+                  {serverError && <p className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{serverError}</p>}
+                  <button type="submit" disabled={submitting} className="btn-primary w-full py-3.5">
+                    {submitting ? 'Submitting...' : 'Submit Message'} →
                   </button>
-                  {serverError && <p className="text-red-500 text-sm font-medium">{serverError}</p>}
                 </form>
               )}
             </div>
-            <div className="space-y-6">
-              {[
-                { icon: 'mail', bg: 'green-50', color: 'primary', title: 'Email', info: 'support@pathpilot.io' },
-                { icon: 'location_on', bg: 'green-50', color: 'primary', title: 'Campus Office', info: 'RK University, Rajkot\nGujarat, India' },
-                { icon: 'forum', bg: 'green-50', color: 'green-600', title: 'Community', info: 'Join our Discord' },
-              ].map((c,i) => (
-                <div key={i} className="p-8 bg-white border border-gray-100 rounded-[2rem] shadow-sm hover:border-primary/20 transition-all">
-                  <div className={`bg-${c.bg} w-12 h-12 rounded-xl flex items-center justify-center mb-4`}>
-                    <span className={`material-icons-round text-${c.color}`}>{c.icon}</span>
-                  </div>
-                  <h3 className="font-bold text-gray-900">{c.title}</h3>
-                  <p className="text-gray-500 text-sm mt-1 whitespace-pre-line">{c.info}</p>
-                </div>
-              ))}
-            </div>
+
+            <aside className="space-y-4">
+              <div className="rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] p-6">
+                <p className="editorial-kicker">How Suggestions Work</p>
+                <p className="mt-3 text-sm leading-6 text-[var(--page-subtle)]">
+                  Messages submitted here go straight to the PathPilot admin inbox. Popular course requests are prioritized by our curriculum team and published with curated YouTube lessons, PDFs, and quizzes.
+                </p>
+              </div>
+              <div className="rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] p-6">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">Support Email</p>
+                <p className="mt-1 font-medium">support@pathpilot.io</p>
+              </div>
+            </aside>
           </div>
         </div>
       </main>
+
       <UserFooter />
     </div>
   )

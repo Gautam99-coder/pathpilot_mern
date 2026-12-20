@@ -32,115 +32,107 @@ export default function UserRoadmaps() {
     : 0;
 
   return (
-    <div className="min-h-screen bg-background-light antialiased flex flex-col">
+    <div className="cerebral-grid flex min-h-screen flex-col bg-[var(--page-bg)] text-[var(--page-fg)] antialiased">
       <UserNavbar />
-      <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
 
-          {/* TOP */}
-          <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 tracking-tight">My Learning Paths</h1>
-              <p className="text-gray-500 text-sm font-medium mt-1">Track your enrolled courses and progress.</p>
-            </div>
-            <Link
-              to="/workspace/career-paths"
-              className="px-8 py-3.5 bg-primary text-white rounded-2xl flex items-center gap-2 hover:bg-primary-dark transition shadow-lg shadow-primary/20 font-bold active:scale-95"
-            >
-              <span className="material-icons-round">explore</span>
-              Browse Paths
-            </Link>
+      <section className="cerebral-dark border-b border-white/10 py-12 md:py-16">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-6 sm:flex-row sm:items-end md:px-10 lg:px-12">
+          <div>
+            <p className="font-mono-label text-[#D7F36B]">ENROLLED CURRICULUM · PROGRESS TRACKER</p>
+            <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+              My Learning <span className="font-serif-accent font-normal text-[#FF6A2B]">Paths.</span>
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/75 sm:text-base">
+              Track your enrolled courses, completed stages, verified video lessons, and quiz progress in one place.
+            </p>
           </div>
+          <Link to="/workspace/career-paths" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-[#FF6A2B] px-6 text-sm font-bold text-white shadow-md transition hover:bg-[#E24F12]">
+            <span className="material-icons-round text-base">explore</span>
+            Explore Courses
+          </Link>
+        </div>
+      </section>
 
-          {/* METRICS */}
-          <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            <div className="bg-white/60 backdrop-blur-md rounded-[2rem] p-6 border border-white/50 shadow-sm">
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Enrolled Paths</p>
-              <h2 className="text-2xl font-black text-gray-800">{loading ? '...' : enrollments.length}</h2>
-            </div>
-            <div className="bg-white/60 backdrop-blur-md rounded-[2rem] p-6 border border-white/50 shadow-sm">
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Completed</p>
-              <h2 className="text-2xl font-black text-primary">
-                {loading ? '...' : enrollments.filter(e => e.progress === 100).length}
-              </h2>
-            </div>
-            <div className="bg-white/60 backdrop-blur-md rounded-[2rem] p-6 border border-white/50 shadow-sm">
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Avg. Progress</p>
-              <h2 className="text-2xl font-black text-gray-800">{loading ? '...' : `${totalProgress}%`}</h2>
-            </div>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-10 md:px-10 lg:px-12">
+        {/* Summary Ledger */}
+        <section className="grid gap-4 sm:grid-cols-3">
+          <div className="cerebral-card rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-paper)]">
+            <p className="font-mono-label text-[10px] text-[var(--ink-soft)]">Enrolled Paths</p>
+            <p className="mt-2 font-display text-3xl font-extrabold">{loading ? '—' : enrollments.length}</p>
           </div>
+          <div className="cerebral-card rounded-3xl border border-[#1F9D6B]/30 bg-[#D7F36B]/20 p-6 shadow-[var(--shadow-paper)]">
+            <p className="font-mono-label text-[10px] text-[var(--ink-soft)]">Completed</p>
+            <p className="mt-2 font-display text-3xl font-extrabold text-[#1F9D6B]">
+              {loading ? '—' : enrollments.filter(e => e.progress === 100).length}
+            </p>
+          </div>
+          <div className="cerebral-card rounded-3xl border border-[#5B3DF0]/30 bg-[#5B3DF0]/10 p-6 shadow-[var(--shadow-paper)]">
+            <p className="font-mono-label text-[10px] text-[var(--ink-soft)]">Avg. Progress</p>
+            <p className="mt-2 font-display text-3xl font-extrabold text-[#5B3DF0]">{loading ? '—' : `${totalProgress}%`}</p>
+          </div>
+        </section>
 
-          {/* LIST */}
-          <div className="max-w-6xl mx-auto space-y-6">
-            {loading ? (
-              [1,2,3].map(i => <div key={i} className="bg-white rounded-[2rem] h-24 animate-pulse border border-gray-100" />)
-            ) : enrollments.length > 0 ? (
-              enrollments.map((enroll) => {
-                const path = enroll.careerPath;
-                return (
-                  <div
-                    key={enroll._id}
-                    className="bg-white rounded-[2rem] p-6 border border-gray-100 shadow-sm transition-all duration-300 hover:shadow-xl hover:border-primary/10 flex flex-col md:flex-row items-center justify-between gap-6 group"
-                  >
-                    {/* LEFT */}
-                    <div className="flex items-center gap-6 flex-1">
-                      <div className="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-500 shadow-sm overflow-hidden">
-                        {path?.image ? (
-                          <img src={path.image} className="w-full h-full object-cover" alt={path?.title} />
-                        ) : (
-                          <span className="material-icons-round text-2xl">route</span>
-                        )}
-                      </div>
-
-                      <div className="flex-1">
-                        <h3 className="text-lg font-bold text-gray-900 leading-tight">{path?.title || 'Career Path'}</h3>
-                        <div className="flex flex-wrap items-center gap-4 mt-2">
-                          <span className="text-[10px] font-black uppercase text-gray-400 tracking-widest flex items-center gap-1">
-                            <span className="material-icons-round text-xs">layers</span>
-                            {path?.phases?.length || 0} PHASES
-                          </span>
-                          <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${
-                            enroll.progress === 100
-                              ? 'bg-green-50 text-green-600 border-green-100'
-                              : 'bg-green-50 text-green-600 border-green-100'
-                          }`}>
-                            {enroll.progress === 100 ? 'Completed' : `${enroll.progress || 0}% Done`}
-                          </span>
-                        </div>
-                        {/* Progress bar */}
-                        <div className="w-full bg-gray-100 rounded-full h-1.5 mt-3 max-w-xs">
-                          <div className="h-1.5 bg-green-500 rounded-full" style={{ width: `${enroll.progress || 0}%` }} />
-                        </div>
-                      </div>
+        {/* Enrolled Paths List */}
+        <section className="mt-8 space-y-4">
+          {loading ? (
+            [1, 2, 3].map(i => <div key={i} className="skeleton h-28 rounded-xl" />)
+          ) : enrollments.length > 0 ? (
+            enrollments.map((enroll) => {
+              const path = enroll.careerPath;
+              return (
+                <div
+                  key={enroll._id}
+                  className="flex flex-col justify-between gap-6 rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] p-6 transition hover:border-primary/40 md:flex-row md:items-center"
+                >
+                  <div className="flex items-center gap-5 flex-1 min-w-0">
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--page-border)] bg-[var(--page-muted)] text-primary">
+                      {path?.image ? (
+                        <img src={path.image} className="h-full w-full object-cover" alt={path?.title} />
+                      ) : (
+                        <span className="material-icons-round text-2xl">alt_route</span>
+                      )}
                     </div>
 
-                    {/* ACTIONS */}
-                    <div className="flex items-center gap-3">
-                      <Link
-                        to={`/workspace/progress/${path?._id}`}
-                        className="px-5 py-2.5 bg-green-50 text-primary rounded-xl font-bold text-sm hover:bg-primary hover:text-white transition-all"
-                      >
-                        {enroll.progress === 100 ? 'View' : 'Continue'}
-                      </Link>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h2 className="truncate font-heading text-xl font-semibold">{path?.title || 'Career Path'}</h2>
+                        <span className="rounded-md bg-sage px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">
+                          {enroll.progress === 100 ? 'Completed' : `${Math.round(enroll.progress || 0)}% Done`}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-[var(--page-subtle)]">
+                        {path?.phases?.length || 0} Stages · {enroll.completedPhases?.length || 0} completed
+                      </p>
+                      <div className="progress-bar mt-3 max-w-sm">
+                        <div className="progress-fill" style={{ width: `${enroll.progress || 0}%` }} />
+                      </div>
                     </div>
                   </div>
-                )
-              })
-            ) : (
-              <div className="py-20 text-center bg-white border-2 border-dashed border-gray-100 rounded-[3rem]">
-                <div className="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <span className="material-icons-round text-4xl text-gray-200">school</span>
+
+                  <div className="flex shrink-0 items-center gap-3">
+                    <Link
+                      to={`/workspace/progress/${path?._id}`}
+                      className="btn-primary py-2.5"
+                    >
+                      Continue Learning →
+                    </Link>
+                  </div>
                 </div>
-                <h3 className="text-xl font-bold text-gray-400">No enrollments yet.</h3>
-                <p className="text-gray-300 text-sm mt-2 mb-8 max-w-xs mx-auto">
-                  Start learning by enrolling in a career path.
-                </p>
-                <Link to="/workspace/career-paths" className="text-primary font-bold hover:underline">
-                  Browse Career Paths →
-                </Link>
-              </div>
-            )}
-          </div>
-        </main>
+              );
+            })
+          ) : (
+            <div className="rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] py-16 text-center">
+              <span className="material-icons-round text-5xl text-[var(--page-subtle)]">alt_route</span>
+              <h2 className="mt-4 font-heading text-2xl font-semibold">No enrolled roadmaps yet</h2>
+              <p className="mt-2 text-sm text-[var(--page-subtle)]">Browse our curated career paths and enroll to begin tracking your progress.</p>
+              <Link to="/workspace/career-paths" className="btn-primary mt-6">
+                Browse Courses →
+              </Link>
+            </div>
+          )}
+        </section>
+      </main>
+
       <UserFooter />
     </div>
   );

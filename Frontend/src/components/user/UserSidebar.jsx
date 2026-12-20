@@ -1,148 +1,173 @@
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import logoMark from '../../assets/log_pathpilot.jpeg'
+import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import {
+  LayoutDashboard,
+  UserCheck,
+  Sparkles,
+  ListChecks,
+  MessageSquare,
+  Route,
+  Search,
+  BookOpen,
+  NotebookPen,
+  Award,
+  CreditCard,
+  Lightbulb,
+  Settings,
+  Globe,
+  LogOut,
+  ChevronLeft,
+  ChevronRight,
+  Menu,
+  X
+} from 'lucide-react'
 import UserLogoutButton from './UserLogoutButton'
+import BrandLogo from '../shared/BrandLogo'
+
+const MAIN_NAV = [
+  { to: '/workspace/home', icon: LayoutDashboard, label: 'Dashboard', match: (p) => p === '/workspace/home' },
+  { to: '/workspace/discover', icon: Sparkles, label: 'AI Discovery', match: (p) => p.includes('discover') },
+  { to: '/workspace/my-plan', icon: ListChecks, label: 'Learning Plan', match: (p) => p.includes('my-plan') },
+  { to: '/workspace/assistant', icon: MessageSquare, label: 'Pilot Chat', match: (p) => p.includes('assistant') }
+]
+
+const LIBRARY_NAV = [
+  { to: '/workspace/career-mgmt', icon: Route, label: 'My Roadmaps', match: (p) => p.includes('career-mgmt') || p.includes('/progress/') },
+  { to: '/workspace/career-paths', icon: Search, label: 'All Careers', match: (p) => p.includes('career-paths') || p.includes('/course/') },
+  { to: '/workspace/resources', icon: BookOpen, label: 'Free Sources', match: (p) => p.includes('resources') },
+  { to: '/workspace/notes', icon: NotebookPen, label: 'My Notes', match: (p) => p.includes('/notes') },
+  { to: '/workspace/certificates', icon: Award, label: 'Certificates', match: (p) => p.includes('certificates') }
+]
+
+const ACCOUNT_NAV = [
+  { to: '/workspace/onboarding', icon: UserCheck, label: 'Career Profile', match: (p) => p.includes('onboarding') },
+  { to: '/workspace/path-finder', icon: Lightbulb, label: 'Path Finder', match: (p) => p.includes('path-finder') },
+  { to: '/workspace/contact', icon: CreditCard, label: 'Suggest Course', match: (p) => p.includes('contact') },
+  { to: '/workspace/settings', icon: Settings, label: 'Settings', match: (p) => p.includes('settings') || p.includes('profile') }
+]
 
 export default function UserSidebar() {
-  const location = useLocation();
-  const currentUri = location.pathname;
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const { pathname } = useLocation()
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
 
-  const linkClass = (condition) =>
-    `flex items-center gap-3 rounded-md border-l-2 px-3 py-3 transition-colors duration-200 font-medium text-sm ${condition
-      ? "border-primary bg-sage/50 text-primary"
-      : "border-transparent text-neutral-text-subtle hover:bg-background-light hover:text-primary"
-    }`;
+  const renderGroup = (title, items) => (
+    <div className="space-y-1">
+      {!collapsed && (
+        <p className="px-3 pb-1 font-mono-label text-[10px] text-[var(--ink-soft)]">
+          {title}
+        </p>
+      )}
+      {items.map((item) => {
+        const NavIcon = item.icon
+        const active = item.match(pathname)
+        return (
+          <Link
+            key={item.to}
+            to={item.to}
+            title={collapsed ? item.label : undefined}
+            onClick={() => setMobileOpen(false)}
+            className={`group flex h-10 items-center gap-3 rounded-2xl px-3 text-[13px] font-semibold transition-all ${
+              active
+                ? 'bg-[#0E1220] text-[#D7F36B] shadow-[0_8px_20px_rgba(14,18,32,0.18)]'
+                : 'text-[var(--ink-soft)] hover:bg-[var(--paper)] hover:text-[var(--ink)]'
+            } ${collapsed ? 'justify-center px-0' : ''}`}
+          >
+            <NavIcon className={`h-4 w-4 shrink-0 ${active ? 'text-[#FF6A2B]' : ''}`} strokeWidth={active ? 2.2 : 1.75} />
+            {!collapsed && <span className="truncate">{item.label}</span>}
+          </Link>
+        )
+      })}
+    </div>
+  )
 
-  const navItems = (
-    <>
-      <Link
-        to="/workspace/home"
-        title="Dashboard"
-        className={linkClass(currentUri === "/workspace/home")}
-        onClick={() => setMobileOpen(false)}
-      >
-        <span className="material-icons-round text-xl flex-shrink-0">dashboard</span>
-        <span className="whitespace-nowrap">Dashboard</span>
-      </Link>
+  const content = (
+    <div className="flex h-full flex-col justify-between gap-4">
+      <div className="space-y-4 overflow-y-auto pr-0.5">
+        {/* Brand row */}
+        <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between px-1.5'}`}>
+          <Link to="/" className="flex items-center" onClick={() => setMobileOpen(false)}>
+            {collapsed ? (
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0B0F1D] font-display text-sm font-extrabold text-[#FF6A2B]">
+                P
+              </span>
+            ) : (
+              <BrandLogo textClassName="text-lg" />
+            )}
+          </Link>
+          <button
+            type="button"
+            onClick={() => setCollapsed((c) => !c)}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] text-[var(--ink-soft)] hover:text-[var(--ink)] lg:flex"
+          >
+            {collapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronLeft className="h-3.5 w-3.5" />}
+          </button>
+        </div>
 
-      <Link
-        to="/workspace/career-mgmt"
-        title="Career roadmap"
-        className={linkClass(currentUri.includes("career-mgmt"))}
-        onClick={() => setMobileOpen(false)}
-      >
-        <span className="material-icons-round text-xl flex-shrink-0">alt_route</span>
-        <span className="whitespace-nowrap">Career roadmap</span>
-      </Link>
+        <nav className="space-y-4">
+          {renderGroup('Studio', MAIN_NAV)}
+          {renderGroup('Library', LIBRARY_NAV)}
+          {renderGroup('Account', ACCOUNT_NAV)}
+        </nav>
+      </div>
 
-      <Link
-        to="/workspace/certificates"
-        title="Certificates"
-        className={linkClass(currentUri.includes("certificates"))}
-        onClick={() => setMobileOpen(false)}
-      >
-        <span className="material-icons-round text-xl flex-shrink-0">verified</span>
-        <span className="whitespace-nowrap">Certificates</span>
-      </Link>
-
-      <Link
-        to="/workspace/settings"
-        title="Settings"
-        className={linkClass(currentUri.includes("settings"))}
-        onClick={() => setMobileOpen(false)}
-      >
-        <span className="material-icons-round text-xl flex-shrink-0">settings</span>
-        <span className="whitespace-nowrap">Settings</span>
-      </Link>
-    </>
-  );
+      {/* Footer */}
+      <div className="space-y-1 border-t border-[var(--line)] pt-3">
+        <Link
+          to="/"
+          onClick={() => setMobileOpen(false)}
+          className={`flex h-9 items-center gap-3 rounded-xl px-3 text-xs font-semibold text-[var(--ink-soft)] hover:bg-[var(--paper)] hover:text-[var(--ink)] ${collapsed ? 'justify-center px-0' : ''}`}
+        >
+          <Globe className="h-4 w-4 shrink-0" />
+          {!collapsed && <span>Back to Home</span>}
+        </Link>
+        <UserLogoutButton
+          onLogout={() => setMobileOpen(false)}
+          className={`flex h-9 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-xs font-semibold text-[var(--danger)] hover:bg-rose-50 ${collapsed ? 'justify-center px-0' : ''}`}
+        >
+          <LogOut className="h-4 w-4 shrink-0" />
+          {!collapsed && <span>Sign out</span>}
+        </UserLogoutButton>
+      </div>
+    </div>
+  )
 
   return (
     <>
-      {/* ─── Mobile toggle button (shown on small screens) ─── */}
       <button
         type="button"
-        aria-label={mobileOpen ? "Close sidebar" : "Open sidebar"}
-        onClick={() => setMobileOpen(o => !o)}
-        className="fixed bottom-5 left-5 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-neutral-border bg-white shadow-lg text-primary lg:hidden"
+        onClick={() => setMobileOpen((o) => !o)}
+        aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
+        className="fixed bottom-5 left-5 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-[#0E1220] text-[#D7F36B] shadow-lg lg:hidden"
       >
-        <span className="material-icons-round">{mobileOpen ? "close" : "menu_open"}</span>
+        {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
       </button>
 
-      {/* ─── Mobile overlay backdrop ─── */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-[#0E1220]/45 backdrop-blur-[2px] lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
-      {/* ─── Mobile drawer ─── */}
+      {/* Mobile Drawer */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col justify-between border-r border-neutral-border bg-white p-4 transition-transform duration-300 lg:hidden ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-[var(--line)] bg-[var(--surface)] p-4 transition-transform duration-300 lg:hidden ${
+          mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div>
-          {/* Logo */}
-          <div className="flex items-center gap-3 mb-8 px-2">
-            <img src={logoMark} alt="" className="h-8 w-8 flex-shrink-0 rounded-lg object-cover" />
-            <span className="text-lg font-bold tracking-tight text-gray-800">PathPilot</span>
-          </div>
-          <nav className="space-y-1">{navItems}</nav>
-        </div>
-
-        <div className="space-y-1 border-t border-neutral-border pt-3">
-          <Link
-            to="/workspace/home"
-            title="Back Home"
-            className="flex items-center gap-3 px-3 py-3 text-sm font-bold text-gray-400 hover:text-primary transition"
-            onClick={() => setMobileOpen(false)}
-          >
-            <span className="material-icons-round text-xl flex-shrink-0">arrow_back</span>
-            <span className="whitespace-nowrap">Back Home</span>
-          </Link>
-          <UserLogoutButton
-            title="Logout"
-            onLogout={() => setMobileOpen(false)}
-            className="flex items-center gap-3 px-3 py-3 text-sm font-bold text-gray-400 hover:text-red-500 transition"
-          >
-            <span className="material-icons-round text-xl flex-shrink-0">logout</span>
-            <span className="whitespace-nowrap">Logout</span>
-          </UserLogoutButton>
-        </div>
+        {content}
       </aside>
 
-      {/* ─── Desktop sidebar (icon-only below lg, full above) ─── */}
-      <aside className="sticky top-0 hidden lg:flex h-screen w-64 flex-shrink-0 flex-col justify-between border-r border-neutral-border bg-white p-4">
-        <div>
-          {/* Logo */}
-          <div className="flex items-center gap-3 mb-8 px-2">
-            <img src={logoMark} alt="" className="h-8 w-8 flex-shrink-0 rounded-lg object-cover" />
-            <span className="text-lg font-bold tracking-tight text-gray-800">PathPilot</span>
-          </div>
-          <nav className="space-y-1">{navItems}</nav>
-        </div>
-
-        <div className="space-y-1 border-t border-neutral-border pt-3">
-          <Link
-            to="/workspace/home"
-            title="Back Home"
-            className="flex items-center gap-3 px-3 py-3 text-sm font-bold text-gray-400 hover:text-primary transition"
-          >
-            <span className="material-icons-round text-xl flex-shrink-0">arrow_back</span>
-            <span className="whitespace-nowrap">Back Home</span>
-          </Link>
-          <UserLogoutButton
-            title="Logout"
-            className="flex items-center gap-3 px-3 py-3 text-sm font-bold text-gray-400 hover:text-red-500 transition"
-          >
-            <span className="material-icons-round text-xl flex-shrink-0">logout</span>
-            <span className="whitespace-nowrap">Logout</span>
-          </UserLogoutButton>
-        </div>
+      {/* Desktop Studio Rail */}
+      <aside
+        className={`sticky top-0 hidden h-screen shrink-0 border-r border-[var(--line)] bg-[var(--surface)]/95 p-3.5 backdrop-blur-md transition-[width] duration-200 lg:block ${
+          collapsed ? 'w-[78px]' : 'w-64'
+        }`}
+      >
+        {content}
       </aside>
     </>
-  );
+  )
 }

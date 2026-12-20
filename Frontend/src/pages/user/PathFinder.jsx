@@ -1,187 +1,215 @@
-import { apiFetch } from '@/api';
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import GuestNavbar from "../../components/guest/GuestNavbar";
-import UserNavbar from "../../components/user/UserNavbar";
-import GuestFooter from "../../components/guest/GuestFooter";
-import UserFooter from "../../components/user/UserFooter";
+import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { ArrowRight, RotateCcw } from 'lucide-react'
+import GuestNavbar from '../../components/guest/GuestNavbar'
+import GuestFooter from '../../components/guest/GuestFooter'
+import UserNavbar from '../../components/user/UserNavbar'
+import UserFooter from '../../components/user/UserFooter'
+import { Button, ProgressRoute, Tag } from '../../components/ui'
 
-const questions = [
+const QUESTIONS = [
   {
-    id: 1,
-    question: "What is your primary interest in IT?",
+    step: '01',
+    question: 'Which area feels most naturally interesting to you right now?',
     options: [
-      { text: "Building visual interfaces and user experiences", tag: "web", category: "web" },
-      { text: "Scalable server logic, APIs, and databases", tag: "backend", category: "web" },
-      { text: "Data analysis, predictions, and machine learning", tag: "data", category: "data" },
-      { text: "Protecting systems and securing networks", tag: "security", category: "security" }
+      { text: 'Building technology, software, or engineering systems', stream: 'Technology & Engineering', query: 'Engineering' },
+      { text: 'Health, patient care, biology, or medical sciences', stream: 'Medical & Healthcare', query: 'Medical' },
+      { text: 'Finance, accounting, markets, or business analysis', stream: 'Commerce & Finance', query: 'Commerce' },
+      { text: 'Law, writing, psychology, design, or public service', stream: 'Arts & Humanities', query: 'Arts' }
     ]
   },
   {
-    id: 2,
-    question: "Which environment sounds most exciting?",
+    step: '02',
+    question: 'How do you prefer to solve problems?',
     options: [
-      { text: "Web Browsers & Modern Frameworks", tag: "web" },
-      { text: "Cloud Infrastructures & Linux Servers", tag: "cloud" },
-      { text: "Mobile Devices (Android/iOS)", tag: "mobile" },
-      { text: "Neural Networks & Big Data", tag: "ai" }
+      { text: 'Hands-on building, coding, or designing prototypes', stream: 'Design & Creative', query: 'Design' },
+      { text: 'Research, experiments, and structured analysis', stream: 'Science & Research', query: 'Science' },
+      { text: 'Strategy, communication, and leading people', stream: 'Business & Management', query: 'Business' },
+      { text: 'Structured exam preparation for public-sector roles', stream: 'Government Examinations', query: 'Government' }
     ]
   },
   {
-    id: 3,
-    question: "How do you feel about mathematics and statistics?",
+    step: '03',
+    question: 'What is your current stage?',
     options: [
-      { text: "I love it, the more data the better!", tag: "data" },
-      { text: "I prefer logic over complex math formulas", tag: "backend" },
-      { text: "I like visuals more than calculation", tag: "design" },
-      { text: "I enjoy algebraic puzzles and cryptography", tag: "security" }
-    ]
-  },
-  {
-    id: 4,
-    question: "What is your goal for your first project?",
-    options: [
-      { text: "A beautiful portofolio website", tag: "design" },
-      { text: "A secure banking system API", tag: "security" },
-      { text: "A smart recommendation engine", tag: "ai" },
-      { text: "A real-time chat application", tag: "web" }
+      { text: 'Exploring options during high school (Class 9–12)', stream: '', query: '' },
+      { text: 'Currently pursuing an undergraduate degree or diploma', stream: '', query: '' },
+      { text: 'Graduated and deciding on specialization or exams', stream: '', query: '' },
+      { text: 'Switching direction or upskilling while working', stream: '', query: '' }
     ]
   }
-];
+]
 
 export default function PathFinder() {
-  const navigate = useNavigate();
-  const isLoggedIn = !!localStorage.getItem("token");
+  const { pathname } = useLocation()
+  const isLoggedIn = Boolean(localStorage.getItem('token'))
+  // The public Path Finder can be opened while signed in. Keep its public
+  // navigation there; the workspace route already has the learner sidebar.
+  const inWorkspace = pathname.startsWith('/workspace/')
+  const Navbar = inWorkspace ? UserNavbar : GuestNavbar
+  const Footer = inWorkspace ? UserFooter : GuestFooter
 
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState([]);
-  const [recommendations, setRecommendations] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [stepIndex, setStepIndex] = useState(0)
+  const [picks, setPicks] = useState([])
 
-  const handleAnswer = (tag) => {
-    const newAnswers = [...answers, tag];
-    setAnswers(newAnswers);
+  const done = stepIndex >= QUESTIONS.length
+  const current = QUESTIONS[stepIndex]
+  const pct = Math.round((stepIndex / QUESTIONS.length) * 100)
 
-    if (step < questions.length - 1) {
-      setStep(step + 1);
-    } else {
-      generateRecommendations(newAnswers);
-    }
-  };
+  const choose = (option) => {
+    setPicks((prev) => [...prev, option])
+    setStepIndex((i) => i + 1)
+  }
 
-  const generateRecommendations = async (finalAnswers) => {
-    setLoading(true);
-    setStep(questions.length); // Results step
+  const reset = () => {
+    setPicks([])
+    setStepIndex(0)
+  }
 
-    try {
-      const res = await apiFetch("/api/paths");
-      const allPaths = await res.json();
-
-      // Simple scoring: Count occurrences of tags in answers
-      // and match against path titles/categories/descriptions
-      const scores = allPaths.map(path => {
-        let score = 0;
-        finalAnswers.forEach(tag => {
-          if (path.category?.toLowerCase().includes(tag.toLowerCase())) score += 3;
-          if (path.title?.toLowerCase().includes(tag.toLowerCase())) score += 2;
-          if (path.description?.toLowerCase().includes(tag.toLowerCase())) score += 1;
-        });
-        return { ...path, score };
-      });
-
-      const topPaths = scores
-        .filter(p => p.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 3);
-
-      setRecommendations(topPaths);
-    } catch (err) {
-      console.error(err);
-    }
-    setLoading(false);
-  };
+  const streamCounts = picks.reduce((acc, p) => {
+    if (p.stream) acc[p.stream] = (acc[p.stream] || 0) + 1
+    return acc
+  }, {})
+  const topStreams = Object.entries(streamCounts).sort((a, b) => b[1] - a[1]).map(([name]) => name)
+  const primaryStream = topStreams[0] || 'Technology & Engineering'
+  const alternates = topStreams.slice(1, 3)
 
   return (
-    <div className="bg-gray-50 min-h-screen flex flex-col">
-      {isLoggedIn ? <UserNavbar /> : <GuestNavbar />}
+    <div className="cerebral-grid flex min-h-screen flex-col bg-[var(--paper)] text-[var(--ink)]">
+      <Navbar />
 
-      <main className="flex-grow flex items-center justify-center p-6">
-        <div className="max-w-2xl w-full bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-gray-100">
-          
-          {/* PROGRESS BAR */}
-          <div className="h-2 bg-gray-100">
-            <div 
-              className="h-full bg-primary transition-all duration-500" 
-              style={{ width: `${((step) / questions.length) * 100}%` }}
-            />
-          </div>
-
-          <div className="p-10 md:p-16">
-            {step < questions.length ? (
-              <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-                <span className="text-xs font-black uppercase tracking-widest text-primary mb-4 block">
-                  Question {step + 1} of {questions.length}
-                </span>
-                <h2 className="text-3xl font-extrabold text-gray-900 mb-8 leading-tight">
-                  {questions[step].question}
-                </h2>
-                <div className="space-y-4">
-                  {questions[step].options.map((opt, i) => (
-                    <button
-                      key={i}
-                      onClick={() => handleAnswer(opt.tag)}
-                      className="w-full text-left p-6 rounded-2xl border-2 border-gray-100 hover:border-primary hover:bg-green-50 transition-all group relative overflow-hidden"
-                    >
-                      <div className="relative z-10 font-bold text-gray-700 group-hover:text-primary">
-                        {opt.text}
-                      </div>
-                      <div className="absolute right-6 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0">
-                        <span className="material-icons-round text-primary">arrow_forward</span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : loading ? (
-              <div className="text-center py-20">
-                <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin mx-auto mb-6" />
-                <p className="text-gray-500 font-bold">Analyzing your preferences...</p>
-              </div>
-            ) : (
-              <div className="animate-in fade-in zoom-in-95 duration-500 text-center">
-                <span className="material-icons-round text-6xl text-green-500 mb-6">verified</span>
-                <h2 className="text-3xl font-extrabold text-gray-900 mb-2">We found your path!</h2>
-                <p className="text-gray-500 mb-10">Based on your interests, we recommend these career roadmaps:</p>
-
-                <div className="grid gap-6 text-left mb-10">
-                  {recommendations.length > 0 ? recommendations.map((p, i) => (
-                    <div key={i} className="bg-green-50 p-6 rounded-2xl flex justify-between items-center group hover:bg-green-600 transition-all cursor-pointer shadow-sm border border-green-100" onClick={() => navigate(isLoggedIn ? `/workspace/course/${p._id}` : '/login')}>
-                      <div>
-                        <h3 className="font-black text-green-900 group-hover:text-white transition-colors">{p.title}</h3>
-                        <p className="text-xs text-green-500 group-hover:text-green-100 transition-colors">{p.category} • {p.phases?.length} Phases</p>
-                      </div>
-                      <span className="material-icons-round text-green-400 group-hover:text-white transition-all transform group-hover:translate-x-1">chevron_right</span>
-                    </div>
-                  )) : (
-                    <p className="text-gray-400 italic">No exact matches found, try browsing our full catalog!</p>
-                  )}
-                </div>
-
-                <div className="flex flex-col gap-4">
-                  <Link to={isLoggedIn ? "/workspace/career-paths" : "/login"} className="bg-primary text-white py-4 rounded-2xl font-bold shadow-lg shadow-primary/20 hover:scale-[1.02] transition active:scale-95">
-                    {isLoggedIn ? "Browse More Paths" : "Login to Start Learning"}
-                  </Link>
-                  <button onClick={() => { setStep(0); setAnswers([]); }} className="text-gray-400 font-bold hover:text-gray-600 transition">
-                    Take Quiz Again
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+      <section className="cerebral-dark border-b border-white/10 py-12 md:py-16">
+        <div className="mx-auto max-w-6xl px-6 md:px-10">
+          <p className="font-mono-label text-[#D7F36B]">INTERACTIVE COMPASS · 3-STEP CAREER CHECK</p>
+          <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+            Find your <span className="font-serif-accent font-normal text-[#FF6A2B]">right path.</span>
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-white/75 sm:text-base">
+            Answer three quick questions about your curiosity, problem-solving style, and current stage—and get matched to real roadmaps and free resources.
+          </p>
         </div>
+      </section>
+
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-6 py-12 md:px-10 md:py-16">
+        <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[var(--shadow-paper)] sm:p-10">
+          <ProgressRoute
+            percent={done ? 100 : pct}
+            waypoints={QUESTIONS.length + 1}
+            label={done ? 'ROUTE CALCULATED' : `WAYPOINT ${current.step} OF 0${QUESTIONS.length}`}
+            className="mb-10"
+          />
+
+          {!done ? (
+            <div key={stepIndex} className="hero-heading">
+              <p className="font-mono-label text-[var(--signal)]">PATH FINDER · STEP {current.step}</p>
+              <h2 className="mt-3 font-display text-[clamp(1.75rem,4vw,2.8rem)] font-bold leading-[1.06] tracking-[-0.03em] text-[var(--ink)]">
+                {current.question}
+              </h2>
+
+              <div className="mt-8 divide-y divide-[var(--line)] border-y border-[var(--line)]">
+                {current.options.map((option, idx) => (
+                  <button
+                    key={option.text}
+                    type="button"
+                    onClick={() => choose(option)}
+                    className="group flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left transition-colors hover:text-[var(--signal)]"
+                  >
+                    <div className="flex items-baseline gap-4">
+                      <span className="font-mono-label text-[var(--ink-soft)] group-hover:text-[var(--signal)]">
+                        0{idx + 1}
+                      </span>
+                      <span className="font-sans text-base font-medium text-[var(--ink)] group-hover:text-[var(--signal)] sm:text-lg">
+                        {option.text}
+                      </span>
+                    </div>
+                    <ArrowRight className="h-5 w-5 shrink-0 text-[var(--line)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--signal)]" strokeWidth={1.5} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="hero-heading">
+              <Tag tone="signal">SUGGESTED DIRECTION</Tag>
+              <h2 className="mt-4 font-display text-[clamp(2rem,4.5vw,3.2rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[var(--ink)]">
+                {primaryStream}
+              </h2>
+              <p className="mt-4 max-w-2xl text-base leading-7 text-[var(--ink-soft)]">
+                Based on your answers, start exploring roadmaps and free resources in this stream. For deeper personalized guidance with qualifications and entrance exams, run AI Career Discovery.
+              </p>
+
+              {alternates.length > 0 && (
+                <div className="mt-6 flex flex-wrap items-center gap-2">
+                  <span className="font-mono-label text-[var(--ink-soft)]">ALSO CONSIDER:</span>
+                  {alternates.map((alt) => <Tag key={alt}>{alt}</Tag>)}
+                </div>
+              )}
+
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <Button
+                  as={Link}
+                  to={isLoggedIn ? '/workspace/discover' : '/register'}
+                  variant="primary"
+                  size="lg"
+                  arrow
+                >
+                  {isLoggedIn ? 'Open AI Career Discovery' : 'Create account for AI Discovery'}
+                </Button>
+                <Button
+                  as={Link}
+                  to={`/career-paths?q=${encodeURIComponent(primaryStream.split('&')[0].trim())}`}
+                  variant="secondary"
+                  size="lg"
+                >
+                  Browse roadmaps
+                </Button>
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="inline-flex cursor-pointer items-center gap-1.5 px-2 py-2 text-sm font-medium text-[var(--ink-soft)] hover:text-[var(--ink)]"
+                >
+                  <RotateCcw className="h-4 w-4" strokeWidth={1.5} /> Start over
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* How PathFinder Works & How to Choose */}
+        <section className="space-y-6">
+          <div>
+            <p className="font-mono-label text-[#5B3DF0]">HOW PATHFINDER WORKS</p>
+            <h2 className="mt-1.5 font-display text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
+              How you can find your path in 3 calm steps
+            </h2>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-3">
+            <div className="cerebral-card rounded-3xl border border-[#FF6A2B]/30 bg-[#FF6A2B]/10 p-6">
+              <span className="font-display text-3xl font-extrabold text-[#FF6A2B]">01</span>
+              <h3 className="mt-4 font-display text-lg font-extrabold text-[var(--ink)]">Pick your natural curiosity</h3>
+              <p className="mt-2 text-sm leading-6 text-[var(--ink-soft)]">
+                Start with what genuinely holds your attention—coding, healthcare, finance, law, design, or public service—without worrying about trends.
+              </p>
+            </div>
+            <div className="cerebral-card rounded-3xl border border-[#5B3DF0]/30 bg-[#5B3DF0]/10 p-6">
+              <span className="font-display text-3xl font-extrabold text-[#5B3DF0]">02</span>
+              <h3 className="mt-4 font-display text-lg font-extrabold text-[var(--ink)]">Match how you solve problems</h3>
+              <p className="mt-2 text-sm leading-6 text-[var(--ink-soft)]">
+                We weigh whether you prefer hands-on building, research and experiments, strategy, or structured competitive exam preparation.
+              </p>
+            </div>
+            <div className="cerebral-card rounded-3xl border border-[#1F9D6B]/30 bg-[#D7F36B]/25 p-6">
+              <span className="font-display text-3xl font-extrabold text-[#1F9D6B]">03</span>
+              <h3 className="mt-4 font-display text-lg font-extrabold text-[var(--ink)]">Start with verified free lessons</h3>
+              <p className="mt-2 text-sm leading-6 text-[var(--ink-soft)]">
+                Jump straight into curated roadmaps with verified YouTube playlists, official docs, study notes, and phase quizzes.
+              </p>
+            </div>
+          </div>
+        </section>
       </main>
 
-      {isLoggedIn ? <UserFooter /> : <GuestFooter />}
+      <Footer />
     </div>
-  );
+  )
 }

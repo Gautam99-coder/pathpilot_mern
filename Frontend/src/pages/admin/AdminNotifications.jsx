@@ -176,133 +176,116 @@ export default function AdminNotifications() {
   const unreadNotifications = notifications.filter(notification => !notification.isRead).length;
 
   return (
-    <div className="flex h-screen bg-background-light overflow-hidden">
+    <div className="flex min-h-screen bg-[var(--page-bg)] text-[var(--page-fg)]">
       <AdminSidebar />
 
-      <div className="flex-1 flex flex-col h-screen overflow-hidden">
-        <header className="h-16 bg-white border-b border-neutral-border flex items-center justify-between px-6">
-          <nav className="text-sm text-neutral-text-subtle flex items-center">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-[var(--page-border)] bg-[var(--page-card)]/90 px-6 backdrop-blur-md">
+          <nav className="flex items-center text-sm text-[var(--page-subtle)]">
             <span>Admin</span>
-            <span className="material-icons-round text-base mx-1">chevron_right</span>
-            <span className="text-primary font-semibold">Notifications</span>
+            <span className="material-icons-round mx-1 text-base">chevron_right</span>
+            <span className="font-semibold text-primary">Messages &amp; Alerts</span>
           </nav>
-          <div className="text-sm text-gray-500">
-            {newContacts} new contact messages, {unreadNotifications} unread notifications
+          <div className="text-xs font-medium text-[var(--page-subtle)]">
+            {newContacts} new messages · {unreadNotifications} unread alerts
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-6 lg:p-10">
-          <div className="max-w-7xl mx-auto space-y-8">
-            <div>
-              <h1 className="text-2xl font-bold mb-2">Messages & Broadcasts</h1>
-              <p className="text-sm text-gray-500">
-                Review contact form messages, reply to users, and send broadcasts from one place.
+        <main className="flex-1 p-6 lg:p-8">
+          <div className="mx-auto max-w-7xl space-y-8">
+            <div className="border-b border-[var(--page-border)] pb-6">
+              <p className="editorial-kicker">Community &amp; Course Suggestions</p>
+              <h1 className="mt-1.5 font-heading text-3xl font-semibold">Messages &amp; Broadcasts</h1>
+              <p className="mt-1 text-sm text-[var(--page-subtle)]">
+                Review student course suggestions and contact inquiries, reply directly, and publish announcements.
               </p>
             </div>
 
             {error && (
-              <div className="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-2xl text-sm">{error}</div>
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>
             )}
 
             {message && (
-              <div className="bg-green-50 border border-green-100 text-green-600 px-4 py-3 rounded-2xl text-sm">{message}</div>
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{message}</div>
             )}
 
-            <div className="grid xl:grid-cols-[1.1fr,0.9fr] gap-8">
-              <section className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
-                <div className="flex items-center justify-between mb-6">
+            <div className="grid gap-8 xl:grid-cols-[1.15fr_0.85fr]">
+              <section className="rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] p-6">
+                <div className="mb-6 flex items-center justify-between border-b border-[var(--page-border)] pb-4">
                   <div>
-                    <h2 className="text-lg font-bold text-gray-900">Incoming Contact Messages</h2>
-                    <p className="text-sm text-gray-500 mt-1">Messages submitted from guest and user contact forms.</p>
+                    <h2 className="font-heading text-xl font-semibold">Incoming Contact &amp; Suggestions</h2>
+                    <p className="mt-1 text-xs text-[var(--page-subtle)]">Submitted from guest and student contact forms.</p>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-green-50 text-green-600 text-xs font-bold uppercase">
+                  <span className="rounded-md bg-sage px-3 py-1 text-xs font-bold uppercase text-primary">
                     {contacts.length} Total
                   </span>
                 </div>
 
                 {loading ? (
-                  <p className="text-sm text-gray-400">Loading messages...</p>
+                  <p className="text-sm text-[var(--page-subtle)]">Loading messages...</p>
                 ) : contacts.length === 0 ? (
-                  <div className="py-12 text-center text-gray-400">
+                  <div className="py-12 text-center text-[var(--page-subtle)]">
                     <span className="material-icons-round text-4xl">mail_outline</span>
                     <p className="mt-3 text-sm">No contact messages yet.</p>
                   </div>
                 ) : (
                   <div className="space-y-4">
                     {contacts.map(contact => (
-                      <article key={contact._id} className="border border-gray-100 rounded-2xl p-5 bg-gray-50/50">
-                        <div className="flex flex-wrap items-start justify-between gap-4 mb-3">
+                      <article key={contact._id} className="rounded-xl border border-[var(--page-border)] bg-[var(--page-muted)] p-5">
+                        <div className="mb-3 flex flex-wrap items-start justify-between gap-4">
                           <div>
-                            <h3 className="font-bold text-gray-900">{contact.subject || 'No Subject'}</h3>
-                            <p className="text-sm text-gray-600 mt-1">
-                              {contact.name} • {contact.email}
-                            </p>
-                            <p className="text-xs text-gray-400 mt-1">
-                              {contact.source} • {formatDate(contact.createdAt)}
+                            <h3 className="font-heading text-lg font-semibold">{contact.subject || 'No Subject'}</h3>
+                            <p className="mt-0.5 text-xs text-[var(--page-subtle)]">
+                              {contact.name} · {contact.email} · {contact.source} · {formatDate(contact.createdAt)}
                             </p>
                           </div>
                           <span
-                            className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase ${
+                            className={`rounded-md px-2.5 py-1 text-[10px] font-bold uppercase ${
                               contact.status === 'new'
-                                ? 'bg-red-50 text-red-600'
+                                ? 'bg-rose-100 text-rose-700'
                                 : contact.status === 'reviewed'
-                                  ? 'bg-amber-50 text-amber-600'
-                                  : 'bg-green-50 text-green-600'
+                                  ? 'bg-amber-100 text-amber-700'
+                                  : 'bg-emerald-100 text-emerald-700'
                             }`}
                           >
                             {contact.status}
                           </span>
                         </div>
 
-                        <p className="text-sm text-gray-700 whitespace-pre-line">{contact.message}</p>
+                        <p className="whitespace-pre-line text-sm leading-6">{contact.message}</p>
 
                         {contact.adminReply && (
-                          <div className="mt-4 rounded-2xl bg-white border border-green-100 p-4">
-                            <p className="text-xs font-bold uppercase tracking-widest text-green-600">Last Reply</p>
-                            <p className="text-sm text-gray-700 whitespace-pre-line mt-2">{contact.adminReply}</p>
+                          <div className="mt-4 rounded-lg border border-emerald-200 bg-[var(--page-card)] p-4">
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-700">Last Reply</p>
+                            <p className="mt-1.5 whitespace-pre-line text-sm">{contact.adminReply}</p>
                             {contact.repliedAt && (
-                              <p className="text-xs text-gray-400 mt-2">Sent on {formatDate(contact.repliedAt)}</p>
+                              <p className="mt-2 text-xs text-[var(--page-subtle)]">Sent on {formatDate(contact.repliedAt)}</p>
                             )}
                           </div>
                         )}
 
                         <div className="mt-4">
-                          <label className="text-xs font-bold uppercase tracking-widest text-gray-400 block mb-2">
+                          <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-[var(--page-subtle)]">
                             Admin Reply
                           </label>
                           <textarea
-                            rows="4"
+                            rows="3"
                             value={replyDrafts[contact._id] || ''}
-                            onChange={e =>
-                              setReplyDrafts(current => ({ ...current, [contact._id]: e.target.value }))
-                            }
-                            className="w-full rounded-2xl bg-white px-4 py-3 outline-none resize-none border border-gray-200 focus:ring-2 focus:ring-primary/20"
+                            onChange={e => setReplyDrafts(current => ({ ...current, [contact._id]: e.target.value }))}
+                            className="input-modern resize-none"
                             placeholder={`Reply to ${contact.name}...`}
                           />
                         </div>
 
-                        <div className="flex flex-wrap gap-3 mt-4">
-                          <button
-                            type="button"
-                            onClick={() => updateContact(contact._id, 'reviewed')}
-                            className="px-4 py-2 rounded-xl bg-white border border-gray-200 text-sm font-semibold text-gray-700 hover:border-green-300"
-                          >
+                        <div className="mt-4 flex flex-wrap gap-2.5">
+                          <button type="button" onClick={() => updateContact(contact._id, 'reviewed')} className="btn-secondary py-2 text-xs">
                             Mark Reviewed
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => updateContact(contact._id, 'resolved')}
-                            className="px-4 py-2 rounded-xl bg-green-600 text-white text-sm font-semibold hover:bg-green-700"
-                          >
+                          <button type="button" onClick={() => updateContact(contact._id, 'resolved')} className="btn-secondary py-2 text-xs text-emerald-700 border-emerald-200">
                             Mark Resolved
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => sendReply(contact._id)}
-                            disabled={replyingId === contact._id}
-                            className="px-4 py-2 rounded-xl bg-green-600 text-white text-sm font-semibold hover:bg-green-700 disabled:opacity-60"
-                          >
-                            {replyingId === contact._id ? 'Sending Reply...' : 'Send Reply'}
+                          <button type="button" onClick={() => sendReply(contact._id)} disabled={replyingId === contact._id} className="btn-primary py-2 text-xs">
+                            {replyingId === contact._id ? 'Sending...' : 'Send Reply'}
                           </button>
                         </div>
                       </article>
@@ -311,31 +294,23 @@ export default function AdminNotifications() {
                 )}
               </section>
 
-              <div className="space-y-8">
-                <section className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
-                  <h2 className="text-lg font-bold text-gray-900 mb-2">Create Notification</h2>
-                  <p className="text-sm text-gray-500 mb-6">Send updates, feedback, or broadcasts that appear in the admin message center.</p>
+              <div className="space-y-6">
+                <section className="rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] p-6">
+                  <h2 className="font-heading text-xl font-semibold">Create Notification</h2>
+                  <p className="mb-5 mt-1 text-xs text-[var(--page-subtle)]">
+                    Send platform announcements or updates to students or admins.
+                  </p>
 
                   <form onSubmit={submitNotification} className="space-y-4">
                     <div>
-                      <label className="text-xs font-bold uppercase tracking-widest text-gray-400 block mb-2">Title</label>
-                      <input
-                        type="text"
-                        value={form.title}
-                        onChange={e => setForm({ ...form, title: e.target.value })}
-                        className="w-full rounded-2xl bg-gray-50 px-4 py-3 outline-none focus:ring-2 focus:ring-primary/20"
-                        placeholder="Platform update"
-                      />
+                      <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-[var(--page-subtle)]">Title</label>
+                      <input type="text" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} className="input-modern" placeholder="Platform update" />
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="text-xs font-bold uppercase tracking-widest text-gray-400 block mb-2">Type</label>
-                        <select
-                          value={form.type}
-                          onChange={e => setForm({ ...form, type: e.target.value })}
-                          className="w-full rounded-2xl bg-gray-50 px-4 py-3 outline-none focus:ring-2 focus:ring-primary/20"
-                        >
+                        <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-[var(--page-subtle)]">Type</label>
+                        <select value={form.type} onChange={e => setForm({ ...form, type: e.target.value })} className="input-modern">
                           <option value="broadcast">Broadcast</option>
                           <option value="feedback">Feedback</option>
                           <option value="update">Update</option>
@@ -343,12 +318,8 @@ export default function AdminNotifications() {
                       </div>
 
                       <div>
-                        <label className="text-xs font-bold uppercase tracking-widest text-gray-400 block mb-2">Audience</label>
-                        <select
-                          value={form.audience}
-                          onChange={e => setForm({ ...form, audience: e.target.value })}
-                          className="w-full rounded-2xl bg-gray-50 px-4 py-3 outline-none focus:ring-2 focus:ring-primary/20"
-                        >
+                        <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-[var(--page-subtle)]">Audience</label>
+                        <select value={form.audience} onChange={e => setForm({ ...form, audience: e.target.value })} className="input-modern">
                           <option value="all">All</option>
                           <option value="users">Users</option>
                           <option value="admins">Admins</option>
@@ -357,54 +328,40 @@ export default function AdminNotifications() {
                     </div>
 
                     <div>
-                      <label className="text-xs font-bold uppercase tracking-widest text-gray-400 block mb-2">Message</label>
-                      <textarea
-                        rows="5"
-                        value={form.message}
-                        onChange={e => setForm({ ...form, message: e.target.value })}
-                        className="w-full rounded-2xl bg-gray-50 px-4 py-3 outline-none resize-none focus:ring-2 focus:ring-primary/20"
-                        placeholder="Write your broadcast or update here..."
-                      />
+                      <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-[var(--page-subtle)]">Message</label>
+                      <textarea rows="4" value={form.message} onChange={e => setForm({ ...form, message: e.target.value })} className="input-modern resize-none" placeholder="Write your broadcast or update here..." />
                     </div>
 
-                    <button
-                      type="submit"
-                      disabled={saving}
-                      className="w-full rounded-2xl bg-primary text-white font-bold py-3 hover:bg-primary-dark disabled:opacity-60"
-                    >
+                    <button type="submit" disabled={saving} className="btn-primary w-full py-3">
                       {saving ? 'Sending...' : 'Send Notification'}
                     </button>
                   </form>
                 </section>
 
-                <section className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
-                  <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-lg font-bold text-gray-900">Recent Notifications</h2>
-                    <span className="text-xs font-bold uppercase tracking-widest text-gray-400">{notifications.length} Items</span>
+                <section className="rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] p-6">
+                  <div className="mb-4 flex items-center justify-between border-b border-[var(--page-border)] pb-3">
+                    <h2 className="font-heading text-xl font-semibold">Recent Notifications</h2>
+                    <span className="text-xs font-bold uppercase text-[var(--page-subtle)]">{notifications.length} Items</span>
                   </div>
 
                   {loading ? (
-                    <p className="text-sm text-gray-400">Loading notifications...</p>
+                    <p className="text-sm text-[var(--page-subtle)]">Loading notifications...</p>
                   ) : notifications.length === 0 ? (
-                    <p className="text-sm text-gray-400">No notifications yet.</p>
+                    <p className="text-sm text-[var(--page-subtle)]">No notifications yet.</p>
                   ) : (
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                       {notifications.map(notification => (
-                        <div key={notification._id} className="border border-gray-100 rounded-2xl p-4">
+                        <div key={notification._id} className="rounded-lg border border-[var(--page-border)] p-4">
                           <div className="flex items-start justify-between gap-3">
                             <div>
-                              <h3 className="font-semibold text-gray-900">{notification.title}</h3>
-                              <p className="text-sm text-gray-600 mt-1">{notification.message}</p>
-                              <p className="text-xs text-gray-400 mt-2">
-                                {notification.type} • {notification.audience} • {formatDate(notification.createdAt || notification.date)}
+                              <h3 className="font-semibold">{notification.title}</h3>
+                              <p className="mt-1 text-xs text-[var(--page-subtle)]">{notification.message}</p>
+                              <p className="mt-2 text-[11px] text-[var(--page-subtle)]">
+                                {notification.type} · {notification.audience} · {formatDate(notification.createdAt || notification.date)}
                               </p>
                             </div>
                             {!notification.isRead && (
-                              <button
-                                type="button"
-                                onClick={() => markNotificationRead(notification._id)}
-                                className="text-xs font-bold text-green-600 hover:underline"
-                              >
+                              <button type="button" onClick={() => markNotificationRead(notification._id)} className="shrink-0 text-xs font-semibold text-primary hover:underline">
                                 Mark read
                               </button>
                             )}

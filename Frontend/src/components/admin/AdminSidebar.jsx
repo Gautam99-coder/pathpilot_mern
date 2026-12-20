@@ -1,103 +1,158 @@
+import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import logoMark from '../../assets/log_pathpilot.jpeg'
+import {
+  LayoutDashboard,
+  Layers,
+  Route,
+  Sparkles,
+  Users,
+  Bell,
+  GraduationCap,
+  FileText,
+  Settings,
+  Globe,
+  LogOut,
+  Menu,
+  X
+} from 'lucide-react'
+import BrandLogo from '../shared/BrandLogo'
+import ThemeToggle from '../shared/ThemeToggle'
+
+const overviewItems = [
+  { to: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { to: '/admin/categories', icon: Layers, label: 'Categories' },
+  { to: '/admin/career-paths', icon: Route, label: 'Career Paths' },
+  { to: '/admin/ai-quizzes', icon: Sparkles, label: 'AI Quiz Studio' },
+  { to: '/admin/users', icon: Users, label: 'Users' },
+  { to: '/admin/notifications', icon: Bell, label: 'Messages' },
+  { to: '/admin/courses', icon: GraduationCap, label: 'Enrollments' }
+]
+
+const cmsItems = [
+  { to: '/admin/manage-home', label: 'Home Page' },
+  { to: '/admin/manage-about', label: 'About Page' },
+  { to: '/admin/manage-features', label: 'Features Page' },
+  { to: '/admin/manage-resources', label: 'Resources Page' },
+  { to: '/admin/manage-contact', label: 'Contact Page' },
+  { to: '/admin/manage-footer', label: 'Footer' }
+]
 
 export default function AdminSidebar() {
   const { pathname } = useLocation()
+  const [mobileOpen, setMobileOpen] = useState(false)
 
-  const navItems = [
-    { to: '/admin/dashboard', icon: 'dashboard', label: 'Dashboard' },
-    { to: '/admin/users', icon: 'people', label: 'Users' },
-    { to: '/admin/career-paths', icon: 'alt_route', label: 'Career Paths' },
-    { to: '/admin/notifications', icon: 'notifications', label: 'Messages' },
-  ]
-
-  const linkClass = (path) =>
-    `flex items-center gap-4 px-3 py-3 transition rounded-2xl font-semibold ${
-      pathname === path
-        ? 'bg-green-50 text-green-600'
-        : 'text-gray-500 hover:bg-gray-50 hover:text-green-600'
+  const linkClass = (path) => {
+    const active =
+      pathname === path ||
+      (path === '/admin/career-paths' && (pathname.includes('create-path') || pathname.includes('edit-path')))
+    return `flex min-h-9 items-center gap-2.5 rounded-[4px] px-3 py-1.5 text-[13px] font-medium transition-colors ${
+      active
+        ? 'bg-[var(--paper-2)] text-[var(--ink)] font-semibold'
+        : 'text-[var(--ink-soft)] hover:bg-[var(--paper-2)]/60 hover:text-[var(--ink)]'
     }`
+  }
 
-  return (
-    <aside className="flex flex-col justify-between h-screen sticky top-0 bg-white border-r border-gray-100 p-4 transition-all duration-300 w-20 lg:w-64">
+  const handleLogout = () => {
+    localStorage.removeItem('token')
+    localStorage.removeItem('userRole')
+    localStorage.removeItem('userName')
+    localStorage.removeItem('userEmail')
+    sessionStorage.clear()
+  }
 
-      {/* TOP */}
-      <div>
-
-        {/* LOGO */}
-        <div className="flex items-center gap-3 mb-10 px-2">
-          <img src={logoMark} alt="" className="w-10 h-10 rounded-xl flex-shrink-0 object-cover shadow-md" />
-          <span className="text-xl font-bold tracking-tight text-gray-800 hidden lg:block">
-            PathPilot
-          </span>
-        </div>
-
-        {/* NAV */}
-        <nav className="space-y-2">
-
-          {/* SECTION */}
-          <p className="hidden lg:block px-3 text-xs text-gray-400 uppercase mb-2">
-            Overview
-          </p>
-
-          {navItems.map(item => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={linkClass(item.to)}
-            >
-              <span className="material-icons-round text-2xl flex-shrink-0">
-                {item.icon}
-              </span>
-              <span className="hidden lg:block whitespace-nowrap">
-                {item.label}
-              </span>
-            </Link>
-          ))}
-
-          {/* SYSTEM */}
-          <p className="hidden lg:block px-3 text-xs text-gray-400 uppercase mt-6 mb-2">
-            System
-          </p>
-
-          <Link
-            to="/admin/settings"
-            className={linkClass('/admin/settings')}
-          >
-            <span className="material-icons-round text-2xl flex-shrink-0">
-              settings
-            </span>
-            <span className="hidden lg:block whitespace-nowrap">
-              Settings
+  const navContent = (
+    <>
+      <div className="overflow-y-auto">
+        <div className="mb-5 flex items-center justify-between px-2">
+          <Link to="/admin/dashboard" onClick={() => setMobileOpen(false)} className="flex items-center gap-2">
+            <BrandLogo textClassName="text-base font-display font-bold" />
+            <span className="font-mono-label rounded-[4px] border border-[var(--line)] px-1.5 py-0.5 text-[9px] text-[var(--ink-soft)]">
+              ADMIN
             </span>
           </Link>
+          <ThemeToggle className="h-8 w-8" />
+        </div>
 
+        <p className="font-mono-label px-3 pb-1.5 text-[10px] text-[var(--ink-soft)]">Operations</p>
+        <nav className="space-y-0.5">
+          {overviewItems.map((item) => {
+            const NavIcon = item.icon
+            return (
+              <Link key={item.to} to={item.to} onClick={() => setMobileOpen(false)} className={linkClass(item.to)}>
+                <NavIcon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+                <span className="truncate">{item.label}</span>
+              </Link>
+            )
+          })}
         </nav>
+
+        <p className="font-mono-label px-3 pb-1.5 pt-5 text-[10px] text-[var(--ink-soft)]">Content</p>
+        <nav className="space-y-0.5">
+          {cmsItems.map((item) => (
+            <Link key={item.to} to={item.to} onClick={() => setMobileOpen(false)} className={linkClass(item.to)}>
+              <FileText className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
+              <span className="truncate">{item.label}</span>
+            </Link>
+          ))}
+        </nav>
+
+        <p className="font-mono-label px-3 pb-1.5 pt-5 text-[10px] text-[var(--ink-soft)]">System</p>
+        <Link to="/admin/settings" onClick={() => setMobileOpen(false)} className={linkClass('/admin/settings')}>
+          <Settings className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+          <span>Settings</span>
+        </Link>
       </div>
 
-      {/* BOTTOM */}
-      <div className="space-y-2 border-t border-gray-100 pt-6">
-
-        {/* LOGOUT */}
+      <div className="space-y-0.5 border-t border-[var(--line)] pt-3">
+        <Link
+          to="/"
+          onClick={() => setMobileOpen(false)}
+          className="flex min-h-9 items-center gap-2.5 rounded-[4px] px-3 py-1.5 text-[13px] font-medium text-[var(--ink-soft)] hover:bg-[var(--paper-2)] hover:text-[var(--ink)]"
+        >
+          <Globe className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+          <span>Public Site</span>
+        </Link>
         <Link
           to="/login"
-          onClick={() => {
-            localStorage.removeItem('token');
-            localStorage.removeItem('userRole');
-            localStorage.removeItem('userName');
-            sessionStorage.clear();
-          }}
-          className="flex items-center gap-4 px-3 py-3 transition font-bold text-gray-400 hover:text-red-500"
+          onClick={handleLogout}
+          className="flex min-h-9 items-center gap-2.5 rounded-[4px] px-3 py-1.5 text-[13px] font-medium text-[var(--danger)] hover:bg-[color-mix(in_srgb,var(--danger)_8%,transparent)]"
         >
-          <span className="material-icons-round text-2xl flex-shrink-0">
-            logout
-          </span>
-          <span className="hidden lg:block text-xs uppercase tracking-widest whitespace-nowrap">
-            Logout
-          </span>
+          <LogOut className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+          <span>Logout</span>
         </Link>
-
       </div>
-    </aside>
+    </>
+  )
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={mobileOpen ? 'Close admin menu' : 'Open admin menu'}
+        onClick={() => setMobileOpen((o) => !o)}
+        className="fixed bottom-5 left-5 z-50 flex h-12 w-12 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] shadow-[var(--shadow-raised)] lg:hidden"
+      >
+        {mobileOpen ? <X className="h-5 w-5" strokeWidth={1.5} /> : <Menu className="h-5 w-5" strokeWidth={1.5} />}
+      </button>
+
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-[#0E1220]/50 backdrop-blur-[2px] lg:hidden"
+          onClick={() => setMobileOpen(false)}
+        />
+      )}
+
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col justify-between border-r border-[var(--line)] bg-[var(--surface)] p-3 transition-transform duration-300 lg:hidden ${
+          mobileOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        {navContent}
+      </aside>
+
+      <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col justify-between border-r border-[var(--line)] bg-[var(--surface)] p-3 lg:flex">
+        {navContent}
+      </aside>
+    </>
   )
 }

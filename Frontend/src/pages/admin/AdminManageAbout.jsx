@@ -2,21 +2,22 @@ import AdminSidebar from '../../components/admin/AdminSidebar'
 
 export default function AdminManageAbout() {
   return (
-    <div className="flex h-screen bg-gray-50 overflow-hidden">
+    <div className="flex min-h-screen bg-[var(--page-bg)] text-[var(--page-fg)]">
       <AdminSidebar />
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-16 bg-white border-b flex items-center px-6">
-          <h1 className="font-bold text-lg text-gray-800">Manage About Page</h1>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-10 flex h-16 items-center border-b border-[var(--page-border)] bg-[var(--page-card)]/90 px-6 backdrop-blur-md">
+          <h1 className="font-heading text-xl font-semibold">Manage About Page</h1>
         </header>
-        <main className="flex-1 overflow-y-auto p-8">
-          <div className="bg-white p-6 rounded-2xl shadow-sm border max-w-3xl">
-            <h2 className="text-xl font-bold mb-6">About Company Content</h2>
-            <div className="space-y-4">
+        <main className="flex-1 p-6 lg:p-10">
+          <div className="max-w-3xl rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] p-6 sm:p-8">
+            <p className="editorial-kicker">Public Website CMS</p>
+            <h2 className="mt-1 mb-6 font-heading text-2xl font-semibold">About Company Content</h2>
+            <div className="space-y-5">
               <div>
-                <label className="block text-sm font-semibold mb-1">Our Mission</label>
-                <textarea className="w-full border rounded-lg px-4 py-2 text-sm" rows="5" defaultValue="PathPilot is the AI-driven compass for BTech & BCA students..."></textarea>
+                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[var(--page-subtle)]">Our Mission</label>
+                <textarea className="input-modern resize-none" rows="5" defaultValue="PathPilot brings curated career roadmaps, selected video lessons, PDF study guides, and stage quizzes into a single structured journey." />
               </div>
-              <button className="px-6 py-2 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700">Save Changes</button>
+              <button type="button" className="btn-primary">Save Changes</button>
             </div>
           </div>
         </main>

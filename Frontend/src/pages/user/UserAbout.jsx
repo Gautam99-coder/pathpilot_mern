@@ -3,51 +3,56 @@ import { Link } from 'react-router-dom'
 import UserFooter from '../../components/user/UserFooter'
 
 const stats = [
-  { value: '500+', label: 'Roadmaps' },
-  { value: '10K+', label: 'Engineers' },
-  { value: '50+', label: 'Mentors' },
-  { value: '100%', label: 'Placement Focus' },
+  { value: 'Curated', label: 'Team-Built Roadmaps' },
+  { value: 'YouTube', label: 'Selected Video Lessons' },
+  { value: 'PDFs', label: 'Downloadable Study Notes' },
+  { value: 'Quizzes', label: 'Stage Knowledge Checks' },
 ]
 
 export default function UserAbout() {
   return (
-    <div className="bg-background-light antialiased">
+    <div className="flex min-h-screen flex-col bg-[var(--page-bg)] text-[var(--page-fg)] antialiased">
       <UserNavbar />
-      <section className="relative bg-gradient-to-br from-green-700 via-primary to-green-800 text-white py-32 px-6 overflow-hidden">
-        <div className="max-w-6xl mx-auto text-center relative z-10">
-          <span className="bg-white/10 border border-white/20 px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.2em]">Our DNA</span>
-          <h1 className="text-5xl md:text-7xl font-bold mt-10 leading-tight tracking-tight">
-            From Student <span className="text-yellow-300">Confusion</span><br />
-            To Industry <span className="underline decoration-yellow-400 decoration-4 underline-offset-8">Career</span>
+
+      <section className="border-b border-white/10 bg-[#0d1221] px-6 py-20 text-white md:px-10 lg:px-12">
+        <div className="mx-auto max-w-5xl">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#f0a896]">About PathPilot</p>
+          <h1 className="hero-heading mt-4 font-heading text-4xl font-semibold leading-[1.06] tracking-tight sm:text-6xl">
+            From scattered tutorials to structured capability.
           </h1>
-          <p className="text-green-100 text-lg max-w-2xl mx-auto mt-8 font-medium leading-relaxed">
-            PathPilot is the AI-driven compass for BTech & BCA students, transforming academic theory into real-world engineering mastery.
+          <p className="mt-6 max-w-2xl text-base leading-7 text-white/75">
+            PathPilot is built to give learners a clear sequence: curated career roadmaps, selected video lessons, PDF study guides, and stage quizzes in one place.
           </p>
         </div>
       </section>
-      <section className="max-w-5xl mx-auto px-6 -mt-20 relative z-20">
-        <div className="glass-card rounded-[2.5rem] p-12 text-center">
-          <h2 className="text-3xl font-bold mb-6 text-gray-900">Bridging the gap between College & Corporate</h2>
-          <p className="text-gray-500 max-w-3xl mx-auto leading-relaxed font-medium">
-            Standard curriculums often lag behind tech trends. We simplify career building by converting complex industry expectations into clear, step-by-step learning paths.
-          </p>
+
+      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-14 md:px-10 lg:px-12">
+        <div className="grid divide-y divide-[var(--page-border)] rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+          {stats.map((s, i) => (
+            <div key={i} className="p-7">
+              <p className="font-heading text-3xl font-semibold text-primary">{s.value}</p>
+              <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--page-subtle)]">{s.label}</p>
+            </div>
+          ))}
         </div>
-      </section>
-      <section className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 py-24 px-6">
-        {stats.map((s, i) => (
-          <div key={i} className="bg-white p-10 rounded-3xl shadow-sm text-center border border-gray-100 hover:border-primary/20 transition-all group">
-            <p className="text-5xl font-bold text-primary group-hover:scale-110 transition-transform">{s.value}</p>
-            <p className="text-[10px] font-black text-gray-400 mt-4 uppercase tracking-widest">{s.label}</p>
+
+        <section className="mt-14 grid gap-8 rounded-2xl bg-[#0d1221] p-8 text-white sm:p-12 md:grid-cols-[1fr_auto] md:items-center">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#f0a896]">Keep Learning</p>
+            <h2 className="mt-2 font-heading text-3xl font-semibold">Ready for your next stage?</h2>
+            <p className="mt-2 max-w-xl text-sm text-white/75">
+              Browse available career roadmaps or suggest a new course topic for our curriculum team.
+            </p>
           </div>
-        ))}
-      </section>
-      <section className="bg-gray-900 text-white py-28 text-center">
-        <h2 className="text-4xl font-bold mb-10">Your Tech Journey Starts Now 🚀</h2>
-        <div className="flex justify-center gap-6 flex-wrap">
-          <Link to="/workspace/career-paths" className="bg-primary hover:bg-primary-dark text-white px-10 py-5 rounded-2xl font-bold shadow-xl transition-all">Explore Paths</Link>
-          <Link to="/workspace/contact" className="bg-white/10 hover:bg-white/20 border border-white/20 px-10 py-5 rounded-2xl font-bold">Contact Us</Link>
-        </div>
-      </section>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/workspace/career-paths" className="btn-primary">Explore Paths →</Link>
+            <Link to="/workspace/contact" className="inline-flex items-center justify-center rounded-lg border border-white/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">
+              Suggest a Course
+            </Link>
+          </div>
+        </section>
+      </main>
+
       <UserFooter />
     </div>
   )

@@ -6,9 +6,9 @@ export default function AdminSettings() {
   const [form, setForm] = useState(() => {
     try {
       const c = JSON.parse(sessionStorage.getItem('profile'))
-      if (c) return { fullName: c.name||'', email: c.email||'', phone: c.phone||'', location: c.location||'', bio: c.bio||'', website: c.website||'' }
-    } catch { /* Use the persisted account details when cached JSON is unavailable. */ }
-    return { fullName: localStorage.getItem('userName')||'', email: localStorage.getItem('userEmail')||'', phone: '', location: '', bio: '', website: '' }
+      if (c) return { fullName: c.name || '', email: c.email || '', phone: c.phone || '', location: c.location || '', bio: c.bio || '', website: c.website || '' }
+    } catch { /* Use persisted account details */ }
+    return { fullName: localStorage.getItem('userName') || '', email: localStorage.getItem('userEmail') || '', phone: '', location: '', bio: '', website: '' }
   })
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState('')
@@ -22,33 +22,33 @@ export default function AdminSettings() {
     apiFetch('/api/auth/profile', { headers: { 'Authorization': `Bearer ${token}` } })
       .then(r => r.json())
       .then(data => {
-        setForm({ fullName: data.name||'', email: data.email||'', phone: data.phone||'', location: data.location||'', bio: data.bio||'', website: data.website||'' })
+        setForm({ fullName: data.name || '', email: data.email || '', phone: data.phone || '', location: data.location || '', bio: data.bio || '', website: data.website || '' })
         if (data.avatar) setImage(data.avatar)
         sessionStorage.setItem('profile', JSON.stringify(data))
       })
-      .catch(() => { /* Keep the locally cached profile visible when the request fails. */ })
+      .catch(() => {})
   }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     const token = localStorage.getItem('token');
-    
+
     try {
       setIsUploading(true);
       setError('');
       const res = await apiFetch('/api/auth/profile', {
         method: 'PUT',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({
-           name: form.fullName,
-           bio: form.bio,
-           location: form.location,
-           phone: form.phone,
-           website: form.website,
-           avatar: image
+          name: form.fullName,
+          bio: form.bio,
+          location: form.location,
+          phone: form.phone,
+          website: form.website,
+          avatar: image
         })
       });
       const data = await res.json();
@@ -56,7 +56,6 @@ export default function AdminSettings() {
         localStorage.setItem("token", data.token);
         localStorage.setItem("userName", form.fullName);
         localStorage.setItem("userEmail", form.email);
-        // update session cache too
         sessionStorage.setItem('profile', JSON.stringify({ ...data, name: form.fullName, email: form.email }))
         setSaved(true);
         setTimeout(() => setSaved(false), 3000);
@@ -71,215 +70,98 @@ export default function AdminSettings() {
     }
   }
 
-  // ✅ Image change handler (Base64 conversion) - same as UserSettings
   const handleImageChange = (e) => {
     const file = e.target.files[0]
     if (file) {
       const reader = new FileReader();
-      reader.onloadend = () => {
-        setImage(reader.result);
-      };
+      reader.onloadend = () => setImage(reader.result);
       reader.readAsDataURL(file);
     }
   }
 
   return (
-    <div className="bg-background-light min-h-screen flex antialiased">
+    <div className="flex min-h-screen bg-[var(--page-bg)] text-[var(--page-fg)] antialiased">
       <AdminSidebar />
 
-      <main className="flex-grow p-10">
-        <div className="max-w-3xl">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">
-            Account Settings
-          </h1>
-          <p className="text-gray-500 text-sm mb-10">
-            Manage your profile and preferences
-          </p>
+      <main className="flex-1 p-6 lg:p-10">
+        <div className="mx-auto max-w-3xl">
+          <header className="border-b border-[var(--page-border)] pb-6">
+            <p className="editorial-kicker">Admin Account</p>
+            <h1 className="mt-1.5 font-heading text-3xl font-semibold">Account Settings</h1>
+            <p className="mt-1 text-sm text-[var(--page-subtle)]">Manage your administrator profile and preferences.</p>
+          </header>
 
-          <form onSubmit={handleSubmit}>
-            {/* PROFILE */}
-            <div className="bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-sm mb-8">
-              <h2 className="text-lg font-bold text-gray-900 mb-8 pb-4 border-b border-gray-100">
+          <form onSubmit={handleSubmit} className="mt-8 space-y-6">
+            <section className="rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] p-6 sm:p-8">
+              <h2 className="border-b border-[var(--page-border)] pb-4 font-heading text-xl font-semibold">
                 Profile Information
               </h2>
 
-              <div className="space-y-6">
-
-                {/* ✅ AVATAR SECTION - Same as UserSettings */}
-                <div className="flex items-center gap-6 mb-8">
-                  <div className="w-20 h-20 rounded-3xl overflow-hidden border-4 border-white shadow-md bg-green-100 flex items-center justify-center text-2xl font-bold text-green-700">
+              <div className="mt-6 space-y-6">
+                <div className="flex items-center gap-5">
+                  <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--page-border)] bg-sage text-xl font-bold text-primary">
                     {image ? (
-                      <img
-                        src={image}
-                        alt="profile"
-                        className="w-full h-full object-cover"
-                      />
+                      <img src={image} alt="profile" className="h-full w-full object-cover" />
                     ) : (
-                      form.fullName
-                        .split(' ')
-                        .map((n) => n[0])
-                        .join('')
-                        .toUpperCase()
+                      form.fullName.split(' ').map(n => n[0]).join('').toUpperCase() || 'AD'
                     )}
                   </div>
-
                   <div>
-                    <p className="font-bold text-gray-800">
-                      {form.fullName}
-                    </p>
-
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current.click()}
-                      className="text-xs text-primary font-bold mt-1 hover:underline"
-                    >
+                    <p className="font-semibold">{form.fullName}</p>
+                    <button type="button" onClick={() => fileInputRef.current.click()} className="mt-1 text-xs font-semibold text-primary hover:underline">
                       Change Photo
                     </button>
-
-                    <input
-                      type="file"
-                      accept="image/*"
-                      ref={fileInputRef}
-                      onChange={handleImageChange}
-                      className="hidden"
-                    />
+                    <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageChange} className="hidden" />
                   </div>
                 </div>
 
-                {/* FORM */}
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid gap-5 md:grid-cols-2">
                   <div>
-                    <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest block mb-2">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      value={form.fullName}
-                      onChange={(e) =>
-                        setForm({ ...form, fullName: e.target.value })
-                      }
-                      className="w-full bg-gray-50 rounded-2xl px-5 py-4 font-medium outline-none focus:ring-2 focus:ring-primary/20 border-none"
-                    />
+                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[var(--page-subtle)]">Full Name</label>
+                    <input type="text" value={form.fullName} onChange={e => setForm({ ...form, fullName: e.target.value })} className="input-modern" />
                   </div>
-
                   <div>
-                    <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest block mb-2">
-                      Email Address
-                    </label>
-                    <input
-                      type="email"
-                      value={form.email}
-                      onChange={(e) =>
-                        setForm({ ...form, email: e.target.value })
-                      }
-                      className="w-full bg-gray-50 rounded-2xl px-5 py-4 font-medium outline-none focus:ring-2 focus:ring-primary/20 border-none"
-                    />
+                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[var(--page-subtle)]">Email Address</label>
+                    <input type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="input-modern" />
                   </div>
-
                   <div>
-                    <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest block mb-2">
-                      Phone Number
-                    </label>
-                    <input
-                      type="tel"
-                      value={form.phone}
-                      onChange={(e) =>
-                        setForm({ ...form, phone: e.target.value })
-                      }
-                      className="w-full bg-gray-50 rounded-2xl px-5 py-4 font-medium outline-none focus:ring-2 focus:ring-primary/20 border-none"
-                    />
+                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[var(--page-subtle)]">Phone Number</label>
+                    <input type="tel" value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} className="input-modern" />
                   </div>
-
                   <div>
-                    <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest block mb-2">
-                      Location
-                    </label>
-                    <input
-                      type="text"
-                      value={form.location}
-                      onChange={(e) =>
-                        setForm({ ...form, location: e.target.value })
-                      }
-                      className="w-full bg-gray-50 rounded-2xl px-5 py-4 font-medium outline-none focus:ring-2 focus:ring-primary/20 border-none"
-                    />
+                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[var(--page-subtle)]">Location</label>
+                    <input type="text" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} className="input-modern" />
                   </div>
-
                   <div className="md:col-span-2">
-                    <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest block mb-2">
-                      Website
-                    </label>
-                    <input
-                      type="url"
-                      value={form.website}
-                      onChange={(e) =>
-                        setForm({ ...form, website: e.target.value })
-                      }
-                      className="w-full bg-gray-50 rounded-2xl px-5 py-4 font-medium outline-none focus:ring-2 focus:ring-primary/20 border-none"
-                      placeholder="https://yourwebsite.com"
-                    />
+                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[var(--page-subtle)]">Website</label>
+                    <input type="url" value={form.website} onChange={e => setForm({ ...form, website: e.target.value })} className="input-modern" placeholder="https://..." />
                   </div>
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-black uppercase text-gray-400 tracking-widest block mb-2">
-                    Bio
-                  </label>
-                  <textarea
-                    rows="3"
-                    value={form.bio}
-                    onChange={(e) =>
-                      setForm({ ...form, bio: e.target.value })
-                    }
-                    className="w-full bg-gray-50 rounded-2xl px-5 py-4 font-medium outline-none focus:ring-2 focus:ring-primary/20 border-none resize-none"
-                  ></textarea>
+                  <div className="md:col-span-2">
+                    <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[var(--page-subtle)]">Bio</label>
+                    <textarea rows="3" value={form.bio} onChange={e => setForm({ ...form, bio: e.target.value })} className="input-modern resize-none" />
+                  </div>
                 </div>
               </div>
-            </div>
+            </section>
 
-            {/* PASSWORD */}
-            <div className="bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-sm mb-8">
-              <h2 className="text-lg font-bold text-gray-900 mb-4">
-                Password & Security
-              </h2>
-              <p className="text-gray-500 mb-6 text-sm">
-                For security reasons, password changes are handled securely via email OTP verification. 
-              </p>
+            <section className="rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] p-6 sm:p-8">
+              <h2 className="font-heading text-xl font-semibold">Password &amp; Security</h2>
+              <p className="mt-2 text-sm text-[var(--page-subtle)]">Password changes are handled via email OTP verification.</p>
               <button
                 type="button"
                 onClick={() => window.location.href = '/forgot-password'}
-                className="px-6 py-3 bg-red-50 text-red-600 hover:bg-red-100 font-bold rounded-2xl w-full sm:w-auto transition-all"
+                className="btn-secondary mt-4 text-rose-600 border-rose-200"
               >
-                Reset Password
+                Reset Password via OTP
               </button>
-            </div>
+            </section>
 
-            {/* BUTTON */}
-            <div className="flex items-center gap-4">
-              <button
-                type="submit"
-                disabled={isUploading}
-                className="px-8 py-4 bg-primary hover:bg-primary-dark text-white font-bold rounded-2xl shadow-lg shadow-primary/20 transition-all active:scale-95 disabled:opacity-50"
-              >
+            <div className="flex flex-wrap items-center gap-4">
+              <button type="submit" disabled={isUploading} className="btn-primary px-8 py-3.5">
                 {isUploading ? 'Saving...' : 'Save Changes'}
               </button>
-
-              {saved && (
-                <span className="flex items-center gap-2 text-green-600 font-bold text-sm">
-                  <span className="material-icons-round text-sm">
-                    check_circle
-                  </span>
-                  Profile updated successfully!
-                </span>
-              )}
-
-              {error && (
-                <span className="flex items-center gap-2 text-red-500 font-bold text-sm">
-                  <span className="material-icons-round text-sm">
-                    error
-                  </span>
-                  {error}
-                </span>
-              )}
+              {saved && <span className="text-sm font-semibold text-emerald-600">Profile updated successfully!</span>}
+              {error && <span className="text-sm font-semibold text-rose-600">{error}</span>}
             </div>
           </form>
         </div>

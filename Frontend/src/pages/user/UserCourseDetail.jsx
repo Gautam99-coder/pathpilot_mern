@@ -1,6 +1,6 @@
 import { apiFetch } from '@/api';
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import UserNavbar from "../../components/user/UserNavbar";
 import UserFooter from '../../components/user/UserFooter'
 import PathPilotLoader from "../../components/shared/PathPilotLoader";
@@ -25,7 +25,6 @@ export default function UserCourseDetail() {
         console.error(err);
       }
 
-      // Check enrollment
       const token = localStorage.getItem('token');
       if (token) {
         try {
@@ -42,85 +41,132 @@ export default function UserCourseDetail() {
   }, [id]);
 
   if (loading) return <PathPilotLoader label="Preparing your learning journey..." />;
-  if (!path) return <div className="flex h-screen items-center justify-center text-gray-400">Path not found.</div>;
+  if (!path) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[var(--page-bg)] text-[var(--page-fg)]">
+        <UserNavbar />
+        <main className="mx-auto flex max-w-2xl flex-1 flex-col items-center justify-center px-6 text-center">
+          <h1 className="font-heading text-3xl font-semibold">Course not found</h1>
+          <Link to="/workspace/career-paths" className="btn-secondary mt-5">Browse courses →</Link>
+        </main>
+        <UserFooter />
+      </div>
+    );
+  }
 
   return (
-    <div className="bg-background-light min-h-screen">
-
+    <div className="flex min-h-screen flex-col bg-[var(--page-bg)] text-[var(--page-fg)]">
       <UserNavbar />
 
-      {/* HEADER */}
-      <div className="max-w-5xl mx-auto px-6 pt-12 pb-8">
-        <div className="flex justify-between items-center border-b pb-8">
+      <header className="border-b border-[var(--page-border)] bg-[var(--page-card)]">
+        <div className="mx-auto max-w-7xl px-6 py-10 md:px-10 lg:px-12">
+          <nav className="mb-5 flex items-center gap-2 text-xs text-[var(--page-subtle)]">
+            <Link to="/workspace/home" className="hover:text-primary">Dashboard</Link>
+            <span>/</span>
+            <Link to="/workspace/career-paths" className="hover:text-primary">Courses</Link>
+            <span>/</span>
+            <span className="font-semibold text-primary">{path.title}</span>
+          </nav>
 
-          <div>
-            {path.image && (
-              <img src={path.image} alt={path.title} className="w-full h-48 object-cover rounded-xl mb-6" />
-            )}
-            <h1 className="text-4xl font-bold text-gray-900">{path.title}</h1>
-            <p className="text-gray-500 mt-2">{path.description}</p>
-            <span className="inline-block mt-3 px-3 py-1 bg-green-50 text-green-600 text-xs font-bold rounded-full uppercase">
-              {path.category || 'Course'} • {path.phases?.length || 0} Phases
-            </span>
-          </div>
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+              {path.image && (
+                <img src={path.image} alt={path.title} className="h-24 w-36 shrink-0 rounded-xl border border-[var(--page-border)] object-cover" />
+              )}
+              <div>
+                <p className="editorial-kicker">{path.category || 'Course'} · {path.phases?.length || 0} Stages</p>
+                <h1 className="mt-2 font-heading text-3xl font-semibold sm:text-4xl">{path.title}</h1>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--page-subtle)]">{path.description}</p>
+              </div>
+            </div>
 
-          <div className="ml-6 flex-shrink-0">
-            {!isEnrolled ? (
-              <button
-                onClick={() => navigate(`/workspace/enroll/${id}`)}
-                className="bg-green-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-green-700 transition"
-              >
-                Enroll Now
-              </button>
-            ) : (
-              <button
-                onClick={() => navigate(`/workspace/progress/${id}`)}
-                className="bg-green-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-green-700 transition"
-              >
-                Continue Learning →
-              </button>
-            )}
+            <div className="shrink-0">
+              {!isEnrolled ? (
+                <button
+                  onClick={() => navigate(`/workspace/enroll/${id}?title=${encodeURIComponent(path.title)}`)}
+                  className="btn-primary px-7 py-3.5"
+                >
+                  Enroll Now →
+                </button>
+              ) : (
+                <button
+                  onClick={() => navigate(`/workspace/progress/${id}`)}
+                  className="btn-primary px-7 py-3.5"
+                >
+                  Continue Learning →
+                </button>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* PHASES */}
-      <div className="max-w-5xl mx-auto px-6 py-10 space-y-6">
-        <h2 className="text-xl font-bold text-gray-700 mb-4">Course Curriculum</h2>
-        {(path.phases || []).map((phase, index) => (
-          <div
-            key={index}
-            className={`p-6 rounded-xl border transition bg-white ${!isEnrolled ? 'opacity-80' : 'hover:shadow-md cursor-pointer'}`}
-            onClick={() => isEnrolled && navigate(`/workspace/progress/${id}`)}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <span className="text-xs text-green-600 font-bold uppercase">Phase {index + 1}</span>
-                <h3 className="text-lg font-bold mt-1">{phase.title}</h3>
-                <p className="text-gray-500 text-sm mt-1 line-clamp-2">{phase.content}</p>
+      <main className="mx-auto grid w-full max-w-7xl flex-1 gap-10 px-6 py-10 md:px-10 lg:grid-cols-[1fr_20rem] lg:px-12">
+        <section>
+          <h2 className="mb-5 font-heading text-2xl font-semibold">Course Curriculum</h2>
+          <div className="space-y-4">
+            {(path.phases || []).map((phase, index) => (
+              <div
+                key={index}
+                onClick={() => isEnrolled && navigate(`/workspace/progress/${id}`)}
+                className={`rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] p-6 transition ${
+                  isEnrolled ? 'cursor-pointer hover:border-primary/50' : 'opacity-85'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex items-start gap-4">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sage font-mono text-xs font-bold text-primary">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <div>
+                      <p className="editorial-kicker">Stage {index + 1}</p>
+                      <h3 className="mt-1 font-heading text-xl font-semibold">{phase.title}</h3>
+                      <p className="mt-2 line-clamp-2 text-sm text-[var(--page-subtle)]">
+                        {phase.description || phase.content}
+                      </p>
+                      {phase.quizzes?.length > 0 && (
+                        <p className="mt-3 text-xs font-medium text-[var(--page-subtle)]">
+                          {phase.quizzes.length} Quiz Questions
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <span className="material-icons-round text-2xl text-[var(--page-subtle)]">
+                    {isEnrolled ? 'lock_open' : 'lock'}
+                  </span>
+                </div>
               </div>
-              <span className="material-icons-round text-gray-300 text-3xl ml-4">
-                {isEnrolled ? 'lock_open' : 'lock'}
-              </span>
-            </div>
-            {phase.quizzes?.length > 0 && (
-              <p className="text-xs text-gray-400 mt-3">{phase.quizzes.length} Quiz Questions</p>
-            )}
+            ))}
           </div>
-        ))}
+        </section>
 
-        {!isEnrolled && (
-          <div className="bg-green-50 border border-green-100 rounded-xl p-6 text-center">
-            <p className="text-green-700 font-semibold mb-3">Enroll to unlock all phases and start learning!</p>
+        <aside className="h-fit rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] p-6 lg:sticky lg:top-24">
+          <p className="editorial-kicker">{isEnrolled ? 'Enrolled' : 'Free Enrollment'}</p>
+          <h2 className="mt-2 font-heading text-xl font-semibold">
+            {isEnrolled ? 'You are enrolled in this path' : 'Unlock all stages'}
+          </h2>
+          <p className="mt-2 text-sm leading-6 text-[var(--page-subtle)]">
+            {isEnrolled
+              ? 'Open your progress tracker to watch curated lessons, download PDFs, and take stage quizzes.'
+              : 'Enroll to track stage completion, access study materials, and earn your certificate.'}
+          </p>
+          {!isEnrolled ? (
             <button
-              onClick={() => navigate(`/workspace/enroll/${id}`)}
-              className="bg-green-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-green-700 transition"
+              onClick={() => navigate(`/workspace/enroll/${id}?title=${encodeURIComponent(path.title)}`)}
+              className="btn-primary mt-6 w-full"
             >
-              Enroll Now — Free
+              Enroll Now — Free →
             </button>
-          </div>
-        )}
-      </div>
+          ) : (
+            <button
+              onClick={() => navigate(`/workspace/progress/${id}`)}
+              className="btn-primary mt-6 w-full"
+            >
+              Go to Progress Tracker →
+            </button>
+          )}
+        </aside>
+      </main>
 
       <UserFooter />
     </div>

@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import PathPilotLoader from '../../components/shared/PathPilotLoader';
 import UserNavbar from '../../components/user/UserNavbar'
 import UserFooter from '../../components/user/UserFooter'
+import { getYouTubePosterUrl } from '../../utils/youtube';
 
 let razorpayCheckoutPromise;
 
@@ -77,9 +78,7 @@ export default function UserProgress() {
     const token = localStorage.getItem('token');
     const enteredAmount = window.prompt('Enter donation amount in INR', '100');
 
-    if (enteredAmount === null) {
-      return;
-    }
+    if (enteredAmount === null) return;
 
     const parsedAmount = Number(enteredAmount);
 
@@ -121,50 +120,22 @@ export default function UserProgress() {
         name: 'PathPilot',
         description: `Donation for ${orderData.careerPathTitle}`,
         order_id: orderData.orderId,
-        method: {
-          upi: true,
-          card: true,
-          netbanking: true,
-          wallet: true
-        },
+        method: { upi: true, card: true, netbanking: true, wallet: true },
         config: {
           display: {
             blocks: {
-              upi: {
-                name: 'Pay via UPI',
-                instruments: [
-                  { method: 'upi' }
-                ]
-              },
-              cards: {
-                name: 'Pay via Cards',
-                instruments: [
-                  { method: 'card' }
-                ]
-              },
-              banks: {
-                name: 'Netbanking',
-                instruments: [
-                  { method: 'netbanking' }
-                ]
-              },
-              wallets: {
-                name: 'Wallets',
-                instruments: [
-                  { method: 'wallet' }
-                ]
-              }
+              upi: { name: 'Pay via UPI', instruments: [{ method: 'upi' }] },
+              cards: { name: 'Pay via Cards', instruments: [{ method: 'card' }] },
+              banks: { name: 'Netbanking', instruments: [{ method: 'netbanking' }] },
+              wallets: { name: 'Wallets', instruments: [{ method: 'wallet' }] }
             },
             sequence: ['block.upi', 'block.cards', 'block.banks', 'block.wallets'],
-            preferences: {
-              show_default_blocks: true
-            }
+            preferences: { show_default_blocks: true }
           }
         },
         handler: async response => {
           try {
             setPaymentLoading(true);
-
             const verifyRes = await apiFetch(`/api/user/progress/${pathId}/donation/verify`, {
               method: 'POST',
               headers: {
@@ -175,7 +146,6 @@ export default function UserProgress() {
             });
 
             const verifyData = await verifyRes.json();
-
             if (!verifyRes.ok) {
               throw new Error(verifyData.message || 'Payment verification failed');
             }
@@ -191,23 +161,14 @@ export default function UserProgress() {
             setPaymentLoading(false);
           }
         },
-        modal: {
-          ondismiss: () => {
-            setPaymentLoading(false);
-          }
-        },
+        modal: { ondismiss: () => setPaymentLoading(false) },
         prefill: {
           name: orderData.user?.name || '',
           email: orderData.user?.email || '',
           contact: orderData.user?.phone || ''
         },
-        notes: {
-          pathId,
-          careerPath: orderData.careerPathTitle
-        },
-        theme: {
-          color: '#16a34a'
-        }
+        notes: { pathId, careerPath: orderData.careerPathTitle },
+        theme: { color: '#5b3df5' }
       });
 
       razorpay.open();
@@ -222,12 +183,13 @@ export default function UserProgress() {
 
   if (!enrollment) {
     return (
-      <div className="min-h-screen flex flex-col bg-background-light">
+      <div className="flex min-h-screen flex-col bg-[var(--page-bg)] text-[var(--page-fg)]">
         <UserNavbar />
-        <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-gray-400">
-          <span className="material-icons-round text-5xl">sentiment_dissatisfied</span>
-          <p>No progress found. Please enroll first.</p>
-          <Link to="/workspace/career-paths" className="text-primary font-bold hover:underline">Browse Paths</Link>
+        <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
+          <span className="material-icons-round text-5xl text-[var(--page-subtle)]">alt_route</span>
+          <h1 className="font-heading text-2xl font-semibold">No enrollment found</h1>
+          <p className="text-sm text-[var(--page-subtle)]">Enroll in this career path first to unlock its stages and track progress.</p>
+          <Link to="/workspace/career-paths" className="btn-primary mt-2">Browse Courses →</Link>
         </main>
         <UserFooter />
       </div>
@@ -242,183 +204,193 @@ export default function UserProgress() {
   const certificateUnlocked = averageQuizScore >= 60;
 
   return (
-    <div className="bg-background-light min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col bg-[var(--page-bg)] text-[var(--page-fg)]">
       <UserNavbar />
-      <main className="max-w-7xl w-full mx-auto flex-1 py-10 sm:py-12 px-5 sm:px-8 lg:px-12">
-        <div className="flex flex-col md:flex-row justify-between items-center mb-12 gap-6">
+
+      <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-10 md:px-10 lg:px-12">
+        <header className="flex flex-col justify-between gap-6 border-b border-[var(--page-border)] pb-8 md:flex-row md:items-end">
           <div>
-            <span className="text-xs text-gray-400 uppercase font-semibold">Enrolled Career Path</span>
-            <h1 className="text-4xl font-bold text-gray-900 mt-1">{path?.title || 'Your Path'}</h1>
-            <p className="text-gray-500 mt-2">
-              {progressPercent > 0 ? `${progressPercent}% complete - keep going!` : 'Enrollment successful - start your journey now.'}
+            <p className="editorial-kicker">Enrolled Career Path</p>
+            <h1 className="mt-2 font-heading text-3xl font-semibold sm:text-4xl">{path?.title || 'Your Path'}</h1>
+            <p className="mt-2 text-sm text-[var(--page-subtle)]">
+              {progressPercent > 0 ? `${Math.round(progressPercent)}% complete — keep going at your own pace.` : 'Enrollment active — begin Stage 01 below.'}
             </p>
           </div>
-          <Link
-            to="/workspace/career-paths"
-            className="bg-green-600 text-white px-6 py-3 rounded-xl font-bold shadow hover:bg-green-700 transition"
-          >
-            Back to Paths
+          <Link to="/workspace/career-mgmt" className="btn-secondary shrink-0">
+            ← All My Roadmaps
           </Link>
-        </div>
+        </header>
 
-        <div className="grid md:grid-cols-4 gap-8 mb-12">
-          <div className="bg-white p-8 rounded-2xl shadow-sm border text-center">
-            <p className="text-sm text-gray-400">Overall Progress</p>
-            <h2 className="text-5xl font-bold text-green-600 mt-3">{Math.round(progressPercent)}%</h2>
-            <p className="text-gray-400 font-semibold mt-1">COMPLETED</p>
+        {/* Progress Ledger */}
+        <section className="grid grid-cols-2 divide-y divide-[var(--page-border)] border-b border-[var(--page-border)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+          <div className="py-5 sm:pr-6">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">Overall Progress</p>
+            <p className="mt-2 font-heading text-3xl font-semibold text-primary">{Math.round(progressPercent)}%</p>
           </div>
-          <div className="bg-white p-8 rounded-2xl shadow-sm border text-center">
-            <p className="text-sm text-gray-400">Phases Done</p>
-            <h2 className="text-3xl font-bold text-gray-800 mt-3">
-              {completedPhases.length} / {phases.length}
-            </h2>
-            <p className="text-gray-400 text-sm">Phases</p>
+          <div className="py-5 sm:px-6">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">Stages Done</p>
+            <p className="mt-2 font-heading text-3xl font-semibold">{completedPhases.length} / {phases.length}</p>
           </div>
-          <div className="bg-white p-8 rounded-2xl shadow-sm border text-center">
-            <p className="text-sm text-gray-400">Quiz Average</p>
-            <h2 className="text-3xl font-bold text-gray-800 mt-3">{enrollment.quizScores?.length ? `${averageQuizScore}%` : 'N/A'}</h2>
-            <p className="text-gray-400 text-sm">Score</p>
+          <div className="py-5 sm:px-6">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">Quiz Average</p>
+            <p className="mt-2 font-heading text-3xl font-semibold">{enrollment.quizScores?.length ? `${averageQuizScore}%` : '—'}</p>
           </div>
-          <div className="bg-white p-8 rounded-2xl shadow-sm border text-center">
-            <p className="text-sm text-gray-400">Certificate</p>
-            <h2 className="text-2xl font-bold mt-3">
-              {enrollment.certificateAwarded ? (
-                <span className="text-green-600">Earned</span>
-              ) : certificateUnlocked ? (
-                <span className="text-green-600">Available</span>
-              ) : (
-                <span className="text-gray-400">Locked</span>
-              )}
-            </h2>
-            <p className="text-gray-400 text-sm">Status</p>
+          <div className="py-5 sm:pl-6">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--page-subtle)]">Certificate</p>
+            <p className={`mt-2 font-heading text-2xl font-semibold ${enrollment.certificateAwarded || certificateUnlocked ? 'text-emerald-600' : 'text-[var(--page-subtle)]'}`}>
+              {enrollment.certificateAwarded ? 'Earned' : certificateUnlocked ? 'Unlocked' : 'Locked'}
+            </p>
           </div>
-        </div>
+        </section>
 
-        <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-2xl p-6 mb-8">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        {/* Certificate & Support Banner */}
+        <section className="my-8 rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] p-6 sm:p-8">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
             <div className="flex-1">
-              <div>
-                <h3 className="text-lg font-bold text-gray-900">Certificate Status</h3>
-                {enrollment.quizScores?.length ? (
-                  <>
-                    <p className="text-sm text-gray-600 mt-1">
-                      Average Quiz Score: {averageQuizScore}% {certificateUnlocked ? '- You qualify for your certificate.' : '- Reach 60% average to unlock your certificate.'}
-                    </p>
-                    <div className="flex flex-wrap gap-2 mt-3">
-                      {enrollment.quizScores.map((quiz, idx) => (
-                        <span
-                          key={idx}
-                          className={`text-xs px-2 py-1 rounded-full ${quiz.score >= 60 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}
-                        >
-                          Phase {quiz.phaseIndex + 1}: {quiz.score}%
-                        </span>
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <p className="text-sm text-gray-600 mt-1">
-                    Finish the phase quizzes to unlock your certificate. You can still support the platform with a donation anytime.
+              <p className="editorial-kicker">Completion &amp; Recognition</p>
+              <h2 className="mt-1.5 font-heading text-xl font-semibold">Certificate Status</h2>
+              {enrollment.quizScores?.length ? (
+                <>
+                  <p className="mt-1.5 text-sm text-[var(--page-subtle)]">
+                    Average Quiz Score: <strong className="text-[var(--page-fg)]">{averageQuizScore}%</strong>{' '}
+                    {certificateUnlocked ? '— You qualify for your completion certificate.' : '— Reach a 60% quiz average to unlock your certificate.'}
                   </p>
-                )}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {enrollment.quizScores.map((quiz, idx) => (
+                      <span
+                        key={idx}
+                        className={`rounded-md px-2.5 py-1 text-xs font-semibold ${quiz.score >= 60 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}
+                      >
+                        Stage {quiz.phaseIndex + 1}: {quiz.score}%
+                      </span>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p className="mt-1.5 text-sm text-[var(--page-subtle)]">
+                  Complete the stage quizzes with a 60%+ average to unlock your PDF certificate.
+                </p>
+              )}
+
+              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-xs text-[var(--page-subtle)]">
+                <span>Total donated: <strong className="text-[var(--page-fg)]">{formatInr(donationSummary?.totalAmount || 0)}</strong></span>
+                <span>Contributions: <strong className="text-[var(--page-fg)]">{donationSummary?.totalCount || 0}</strong></span>
               </div>
             </div>
 
-            <div className="flex flex-col items-start gap-3">
-              <button
-                type="button"
-                onClick={handleDonate}
-                disabled={paymentLoading}
-                className="mt-4 inline-flex items-center justify-center gap-2 self-start rounded-xl bg-[#072654] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0a3270] disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                <RazorpayLogo />
-                {paymentLoading ? 'Processing...' : 'Donate with Razorpay'}
-              </button>
-
+            <div className="flex flex-wrap items-center gap-3">
               {certificateUnlocked && (
                 <Link
                   to={`/certificate?title=${encodeURIComponent(path?.title || 'Course')}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-green-700"
+                  className="btn-primary"
                 >
-                  <span className="material-icons-round text-sm">workspace_premium</span>
+                  <span className="material-icons-round text-base">workspace_premium</span>
                   Get Certificate
                 </Link>
               )}
 
-              <div className="text-sm text-gray-600 space-y-1">
-                <p>Total donated: <span className="font-bold text-gray-900">{formatInr(donationSummary?.totalAmount || 0)}</span></p>
-                <p>Successful payments: <span className="font-bold text-gray-900">{donationSummary?.totalCount || 0}</span></p>
-              </div>
-
-              {paymentMessage.text && (
-                <div
-                  className={`mt-4 rounded-xl px-4 py-3 text-sm font-medium ${
-                    paymentMessage.type === 'success'
-                      ? 'bg-green-50 text-green-700 border border-green-200'
-                      : 'bg-red-50 text-red-700 border border-red-200'
-                  }`}
-                >
-                  {paymentMessage.text}
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={handleDonate}
+                disabled={paymentLoading}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0d1221] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1a2238] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <RazorpayLogo />
+                {paymentLoading ? 'Processing...' : 'Support Path (Razorpay)'}
+              </button>
             </div>
           </div>
-        </div>
 
-        <div className="space-y-6">
+          {paymentMessage.text && (
+            <div
+              className={`mt-5 rounded-lg px-4 py-3 text-sm font-medium ${
+                paymentMessage.type === 'success'
+                  ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
+                  : 'border border-rose-200 bg-rose-50 text-rose-800'
+              }`}
+            >
+              {paymentMessage.text}
+            </div>
+          )}
+        </section>
+
+        {/* Stages List */}
+        <section className="space-y-4">
+          <h2 className="font-heading text-2xl font-semibold">Weekly Video Playlist &amp; Stages</h2>
           {phases.map((phase, index) => {
             const done = completedPhases.some(p => p.toString() === index.toString());
             const active = !done && index === completedPhases.length;
             const quizScore = enrollment.quizScores?.find(qs => qs.phaseIndex === index);
+            const weekVideo = phase.links?.[0]?.url || phase.videoUrl || '';
+            const poster = getYouTubePosterUrl(weekVideo);
 
             return (
-              <div key={index} className={`bg-white p-6 rounded-xl border shadow-sm ${!done && !active ? 'opacity-60' : ''}`}>
-                <div className="flex justify-between items-start mb-2">
-                  <span className={`text-xs font-bold uppercase ${done ? 'text-green-600' : active ? 'text-green-600' : 'text-gray-400'}`}>
-                    Phase {index + 1} • {done ? 'Completed' : active ? 'In Progress' : 'Locked'}
-                  </span>
-                  {quizScore && (
-                    <span className={`text-xs px-2 py-1 rounded-full font-bold ${quizScore.score >= 60 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                      Quiz: {quizScore.score}%
-                    </span>
+              <div
+                key={index}
+                className={`poster-3d-wrap ${!done && !active ? 'opacity-65' : ''}`}
+              >
+                <div className="poster-3d-card flex flex-col gap-5 rounded-xl border border-[var(--page-border)] bg-[var(--page-card)] p-5 sm:flex-row sm:items-center sm:p-6">
+                  {poster && (
+                    <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg bg-[#0d1221] sm:w-52">
+                      <img src={poster} alt={phase.title} className="h-full w-full object-cover" loading="lazy" />
+                      <span className="absolute left-2 top-2 rounded bg-[#0d1221]/85 px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+                        WEEK {String(index + 1).padStart(2, '0')}
+                      </span>
+                    </div>
                   )}
-                </div>
 
-                <h3 className="font-bold text-lg mt-1">{phase.title}</h3>
-                <p className="text-sm text-gray-500 mt-1 line-clamp-2">{phase.content}</p>
-
-                {(done || active) && (
-                  <div className="flex items-center justify-between mt-4">
-                    <div className="flex-1 mr-6">
-                      <div className="w-full bg-gray-200 h-2 rounded-full">
-                        <div className={`h-2 rounded-full ${done ? 'bg-green-500 w-full' : 'bg-green-600 w-[25%]'}`} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <span className={`text-[11px] font-bold uppercase tracking-[0.14em] ${done ? 'text-emerald-600' : active ? 'text-primary' : 'text-[var(--page-subtle)]'}`}>
+                          Stage {String(index + 1).padStart(2, '0')} · {done ? 'Completed' : active ? 'In Progress' : 'Locked'}
+                        </span>
+                        <h3 className="mt-1 font-heading text-xl font-semibold">{phase.title}</h3>
+                        <p className="mt-1.5 line-clamp-2 text-sm text-[var(--page-subtle)]">{phase.description || phase.content}</p>
                       </div>
-                      <p className={`text-xs mt-2 font-semibold ${done ? 'text-green-600' : 'text-green-600'}`}>
-                        {done ? '100% Complete' : 'In Progress'}
-                      </p>
+
+                      {quizScore && (
+                        <span className={`rounded-md px-3 py-1 text-xs font-bold ${quizScore.score >= 60 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
+                          Quiz: {quizScore.score}%
+                        </span>
+                      )}
                     </div>
 
-                    <div className="flex gap-2">
-                      <Link
-                        to={`/workspace/module?phase=Phase%20${index + 1}&title=${encodeURIComponent(path?.title || '')}&pathId=${pathId}&phaseIndex=${index}`}
-                        className={`px-5 py-2 text-sm font-bold border rounded-lg hover:bg-green-50 transition ${done ? 'text-green-600 border-green-600' : 'text-green-600 border-green-600'}`}
-                      >
-                        {done ? 'Review' : 'Continue'}
-                      </Link>
+                    {(done || active) && (
+                      <div className="mt-5 flex flex-col justify-between gap-4 border-t border-[var(--page-border)] pt-4 sm:flex-row sm:items-center">
+                        <div className="flex-1 sm:max-w-xs">
+                          <div className="progress-bar">
+                            <div className="progress-fill" style={{ width: done ? '100%' : '25%' }} />
+                          </div>
+                          <p className="mt-1.5 text-xs font-medium text-[var(--page-subtle)]">
+                            {done ? '100% Complete' : 'Ready to watch & complete'}
+                          </p>
+                        </div>
 
-                      <Link
-                        to={`/workspace/quiz?pathId=${pathId}&phaseIndex=${index}&title=${encodeURIComponent(path?.title || '')}`}
-                        className="px-5 py-2 text-sm font-bold border border-green-600 text-green-600 rounded-lg hover:bg-green-50 transition"
-                      >
-                        {quizScore ? 'Retake Quiz' : 'Take Quiz'}
-                      </Link>
-                    </div>
+                        <div className="flex flex-wrap gap-2.5">
+                          <Link
+                            to={`/workspace/module?phase=Phase%20${index + 1}&title=${encodeURIComponent(path?.title || '')}&pathId=${pathId}&phaseIndex=${index}`}
+                            className="btn-primary py-2.5"
+                          >
+                            {done ? 'Review Lesson' : 'Watch Lesson'} →
+                          </Link>
+                          <Link
+                            to={`/workspace/quiz?pathId=${pathId}&phaseIndex=${index}&title=${encodeURIComponent(path?.title || '')}`}
+                            className="btn-secondary py-2.5"
+                          >
+                            {quizScore ? 'Retake Quiz' : 'Take Quiz'}
+                          </Link>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                )}
+                </div>
               </div>
             );
           })}
-        </div>
+        </section>
       </main>
+
       <UserFooter />
     </div>
   );

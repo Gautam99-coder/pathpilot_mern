@@ -30,33 +30,35 @@ export default function CertificatePage() {
       const safeTitle = title.slice(0, 100);
       const safeName = (userName === '...' ? 'PathPilot Learner' : userName).slice(0, 80);
 
-      pdf.setFillColor(250, 251, 248);
+      // Flight Plan palette: Warm Paper + Ink + Signal Orange
+      pdf.setFillColor(244, 241, 234); // #F4F1EA
       pdf.rect(0, 0, pageWidth, pageHeight, 'F');
-      pdf.setDrawColor(36, 70, 56);
-      pdf.setLineWidth(1.3);
-      pdf.roundedRect(9, 9, pageWidth - 18, pageHeight - 18, 3, 3, 'S');
-      pdf.setDrawColor(184, 145, 86);
-      pdf.setLineWidth(0.35);
-      pdf.roundedRect(13, 13, pageWidth - 26, pageHeight - 26, 2, 2, 'S');
+      pdf.setDrawColor(14, 18, 32); // #0E1220
+      pdf.setLineWidth(1.2);
+      pdf.roundedRect(9, 9, pageWidth - 18, pageHeight - 18, 2, 2, 'S');
+      pdf.setDrawColor(217, 212, 198); // #D9D4C6
+      pdf.setLineWidth(0.4);
+      pdf.roundedRect(13, 13, pageWidth - 26, pageHeight - 26, 1.5, 1.5, 'S');
 
-      pdf.setTextColor(36, 70, 56);
+      pdf.setTextColor(255, 106, 43); // #FF6A2B
+      pdf.setFont('courier', 'bold');
+      pdf.setFontSize(11);
+      pdf.text('PATHPILOT  ·  FLIGHT PLAN CERTIFICATE', pageWidth / 2, 29, { align: 'center' });
+      pdf.setTextColor(14, 18, 32);
       pdf.setFont('helvetica', 'bold');
-      pdf.setFontSize(14);
-      pdf.text('PATHPILOT', pageWidth / 2, 29, { align: 'center', charSpace: 2 });
-      pdf.setTextColor(30, 41, 35);
       pdf.setFontSize(28);
       pdf.text('CERTIFICATE OF COMPLETION', pageWidth / 2, 47, { align: 'center' });
-      pdf.setDrawColor(184, 145, 86);
-      pdf.setLineWidth(0.7);
-      pdf.line(pageWidth / 2 - 48, 54, pageWidth / 2 + 48, 54);
+      pdf.setDrawColor(255, 106, 43);
+      pdf.setLineWidth(0.8);
+      pdf.line(pageWidth / 2 - 44, 54, pageWidth / 2 + 44, 54);
 
       pdf.setFont('helvetica', 'normal');
-      pdf.setTextColor(95, 105, 99);
+      pdf.setTextColor(91, 96, 112); // #5B6070
       pdf.setFontSize(13);
       pdf.text('This certificate is proudly presented to', pageWidth / 2, 69, { align: 'center' });
       pdf.setFont('times', 'italic');
-      pdf.setTextColor(36, 70, 56);
-      pdf.setFontSize(31);
+      pdf.setTextColor(14, 18, 32);
+      pdf.setFontSize(34);
       pdf.text(safeName, pageWidth / 2, 88, { align: 'center', maxWidth: pageWidth - 60 });
       pdf.setFont('helvetica', 'normal');
       pdf.setTextColor(95, 105, 99);
@@ -113,193 +115,51 @@ export default function CertificatePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col items-center justify-center p-6">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--page-bg)] px-4 py-10 text-[var(--page-fg)]">
+      <div className="relative w-full max-w-[820px] rounded-2xl border-4 border-[#1f3a30] bg-white p-8 text-center text-slate-900 shadow-[var(--shadow-paper)] sm:p-14">
+        <div className="pointer-events-none absolute inset-3 rounded-xl border border-[#b89156]" />
 
-      {/* CERTIFICATE */}
-      <div
-        className="certificate-container"
-        style={{
-          width: '800px',
-          height: '800px',
-          backgroundColor: '#ffffff',
-          borderRadius: '16px',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-          padding: '60px',
-          position: 'relative',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          alignItems: 'center',
-          textAlign: 'center',
-          fontFamily: 'Arial, sans-serif',
-          margin: '0 auto',
-          overflow: 'hidden'
-        }}
-      >
-
-        <div style={{ position: 'absolute', top: 30, color: '#244638', fontSize: 18, fontWeight: 800, letterSpacing: 4, zIndex: 3 }}>PATHPILOT</div>
-
-        {/* BORDER */}
-        <div style={{
-          position: 'absolute',
-          top: '20px',
-          left: '20px',
-          right: '20px',
-          bottom: '20px',
-          border: '4px solid #244638',
-          borderRadius: '12px',
-          zIndex: 2
-        }}></div>
-
-        {/* CONTENT */}
-        <div style={{ 
-          position: 'relative', 
-          zIndex: 3,
-          width: '100%',
-          maxWidth: '680px'
-        }}>
-          <h1 style={{
-            fontSize: '38px',
-            fontWeight: 'bold',
-            marginBottom: '20px',
-            color: '#1f2937',
-            lineHeight: '1.2'
-          }}>
+        <div className="relative z-10">
+          <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#1f3a30]">PathPilot</p>
+          <h1 className="mt-4 font-heading text-3xl font-semibold text-slate-900 sm:text-5xl">
             Certificate of Completion
           </h1>
+          <div className="mx-auto mt-4 h-0.5 w-24 bg-[#b89156]" />
 
-          <p style={{
-            color: '#6b7280',
-            marginBottom: '30px',
-            fontSize: '16px',
-            fontWeight: '400'
-          }}>
-            This is proudly presented to
-          </p>
-
-          <h2 style={{
-            fontSize: '48px',
-            fontWeight: 'bold',
-            color: '#244638',
-            marginBottom: '30px',
-            lineHeight: '1.1',
-            wordBreak: 'break-word'
-          }}>
+          <p className="mt-8 text-sm text-slate-500">This certificate is proudly presented to</p>
+          <h2 className="mt-3 break-words font-heading text-3xl font-semibold text-[#1f3a30] sm:text-5xl">
             {userName}
           </h2>
 
-          <p style={{
-            color: '#6b7280',
-            marginBottom: '12px',
-            fontSize: '16px',
-            fontWeight: '400'
-          }}>
-            for successfully completing
-          </p>
-
-          <h3 style={{
-            fontSize: '26px',
-            fontWeight: '600',
-            marginBottom: '30px',
-            color: '#1f2937',
-            lineHeight: '1.3',
-            wordBreak: 'break-word'
-          }}>
+          <p className="mt-6 text-sm text-slate-500">for successfully completing</p>
+          <h3 className="mt-2 break-words font-heading text-xl font-semibold text-slate-900 sm:text-2xl">
             {title}
           </h3>
+          <p className="mt-4 text-xs text-slate-400">Issued on {new Date().toLocaleDateString()}</p>
 
-          <p style={{
-            color: '#9ca3af',
-            fontSize: '14px',
-            fontWeight: '400'
-          }}>
-            Issued on {new Date().toLocaleDateString()}
-          </p>
-        </div>
-
-        {/* SIGNATURES */}
-        <div style={{
-          position: 'absolute',
-          bottom: '80px',
-          left: '80px',
-          right: '80px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          zIndex: 3
-        }}>
-          <div style={{ textAlign: 'center', flex: 1 }}>
-            <div style={{
-              width: '140px',
-              height: '1px',
-              backgroundColor: '#d1d5db',
-              margin: '0 auto 8px'
-            }} />
-            <p style={{
-              fontSize: '13px',
-              fontWeight: 'bold',
-              color: '#1f2937',
-              marginBottom: '2px'
-            }}>Gautam</p>
-            <p style={{
-              fontSize: '10px',
-              color: '#9ca3af',
-              textTransform: 'uppercase',
-              letterSpacing: '1px'
-            }}>Owner, PathPilot</p>
-          </div>
-          <div style={{ textAlign: 'center', flex: 1 }}>
-            <div style={{
-              width: '140px',
-              height: '1px',
-              backgroundColor: '#d1d5db',
-              margin: '0 auto 8px'
-            }} />
-            <p style={{
-              fontSize: '13px',
-              fontWeight: 'bold',
-              color: '#1f2937',
-              marginBottom: '2px'
-            }}>PathPilot Course Provider Team</p>
-            <p style={{
-              fontSize: '10px',
-              color: '#9ca3af',
-              textTransform: 'uppercase',
-              letterSpacing: '1px'
-            }}>Learning & Development</p>
+          <div className="mt-12 grid gap-8 border-t border-slate-100 pt-8 sm:grid-cols-2">
+            <div>
+              <div className="mx-auto mb-2 h-px w-36 bg-slate-300" />
+              <p className="text-xs font-bold text-slate-800">Gautam</p>
+              <p className="text-[10px] uppercase tracking-widest text-slate-400">Owner, PathPilot</p>
+            </div>
+            <div>
+              <div className="mx-auto mb-2 h-px w-36 bg-slate-300" />
+              <p className="text-xs font-bold text-slate-800">PathPilot Course Provider Team</p>
+              <p className="text-[10px] uppercase tracking-widest text-slate-400">Learning &amp; Development</p>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* BUTTONS */}
-      <div className="flex gap-4 mt-8">
-        <button
-          onClick={() => navigate(-1)}
-          className="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl font-medium hover:bg-gray-300 transition"
-        >
+      <div className="mt-8 flex flex-wrap justify-center gap-4">
+        <button type="button" onClick={() => navigate(-1)} className="btn-secondary">
           ← Back
         </button>
-
-        <button
-          onClick={downloadCertificate}
-          disabled={isGenerating}
-          className="px-8 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-lg transition-all"
-        >
-          {isGenerating ? (
-            <>
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-              Generating...
-            </>
-          ) : (
-            <>
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              Download Certificate
-            </>
-          )}
+        <button type="button" onClick={downloadCertificate} disabled={isGenerating} className="btn-primary px-7">
+          {isGenerating ? 'Generating PDF...' : 'Download Certificate (PDF)'}
         </button>
       </div>
-
     </div>
   );
 }
