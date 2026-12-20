@@ -77,9 +77,11 @@ const buildOtpEmailHtml = (otp, purpose) => {
 };
 
 const sendWithGmailApi = async (email, subject, text, html) => {
-  const { GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN, EMAIL_USER } = process.env;
+  const GMAIL_CLIENT_ID = process.env.GMAIL_CLIENT_ID || process.env.GOOGLE_CLIENT_ID;
+  const GMAIL_CLIENT_SECRET = process.env.GMAIL_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET;
+  const { GMAIL_REFRESH_TOKEN, EMAIL_USER } = process.env;
   if (!GMAIL_CLIENT_ID || !GMAIL_CLIENT_SECRET || !GMAIL_REFRESH_TOKEN || !EMAIL_USER) {
-    const error = new Error('Gmail API requires GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN, and EMAIL_USER.');
+    const error = new Error('Gmail API requires GMAIL_CLIENT_ID (or GOOGLE_CLIENT_ID), GMAIL_CLIENT_SECRET (or GOOGLE_CLIENT_SECRET), GMAIL_REFRESH_TOKEN, and EMAIL_USER.');
     error.code = 'EMAIL_CONFIG';
     throw error;
   }
@@ -168,9 +170,11 @@ const generateToken = (id) => {
 };
 
 const sendEmail = async (email, subject, text, html) => {
+  const gmailClientId = process.env.GMAIL_CLIENT_ID || process.env.GOOGLE_CLIENT_ID;
+  const gmailClientSecret = process.env.GMAIL_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET;
   const hasGmailApiConfig = Boolean(
-    process.env.GMAIL_CLIENT_ID &&
-    process.env.GMAIL_CLIENT_SECRET &&
+    gmailClientId &&
+    gmailClientSecret &&
     process.env.GMAIL_REFRESH_TOKEN &&
     process.env.EMAIL_USER
   );
@@ -180,7 +184,7 @@ const sendEmail = async (email, subject, text, html) => {
 
   // Use HTTPS on Render Free, where outbound SMTP is blocked.
   if (process.env.RESEND_API_KEY) {
-    const rawFrom = (process.env.EMAIL_FROM || '').trim().replace(/^["']+|["']+$/g, '').trim();
+    const rawFrom = (process.env.EMAIL_FROM || '').replace(/["'\r\n]+/g, '').trim();
     const isValidFrom = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(rawFrom) || /^[^<>]+<[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>$/.test(rawFrom);
     const fromAddress = isValidFrom ? rawFrom : 'PathPilot <onboarding@resend.dev>';
     if (!isValidFrom) {
@@ -217,10 +221,11 @@ const sendEmail = async (email, subject, text, html) => {
     throw new Error('Email is not configured. Set RESEND_API_KEY and EMAIL_FROM for Render Free.');
   }
 
-  const primaryPort = Number(process.env.SMTP_PORT || 465);
+  const primaryPort = Number(process.env.SMTP_PORT || process.env.EMAIL_PORT || 465);
+  const smtpHost = process.env.EMAIL_HOST || 'smtp.gmail.com';
   const sendViaSmtp = (port) => {
     const smtpTransporter = nodemailer.createTransport({
-      host: 'smtp.gmail.com',
+      host: smtpHost,
       port,
       secure: port === 465,
       connectionTimeout: 12000,
