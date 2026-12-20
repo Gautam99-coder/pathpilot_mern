@@ -2,23 +2,34 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <script>try { const t = localStorage.getItem('pathpilot-theme'); document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch { document.documentElement.dataset.theme = 'light' }</script>
+    <script>try { const t = localStorage.getItem('pathpilot-theme'); document.documentElement.dataset.theme = t || 'light' } catch { document.documentElement.dataset.theme = 'light' }</script>
     <link rel="icon" type="image/jpeg" href="/assets/pathpilot-brand-mark.jpeg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0b1020" />
-    <title>PathPilot — Your Path. Your Pace. Real Progress.</title>
-    <meta name="description" content="Explore career roadmaps, learn in focused stages, and track your progress with PathPilot." />
+    <meta name="theme-color" content="#F4F1EA" />
+    <title>PathPilot — Find Your Route. Then Actually Follow It.</title>
+    <meta name="description" content="Career discovery, structured roadmaps, curated free resources, and verified progress across every educational stream." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="PathPilot — The Flight Plan for Your Career" />
+    <meta property="og:description" content="Go from uncertain to a clear career route with waypoints, verified resources, and trackable progress across all streams." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PathPilot — Find Your Route" />
+    <meta name="twitter:description" content="Career discovery, structured roadmaps, and free resources across every educational stream." />
 
-    <!-- Google Fonts -->
+    <!-- Google Fonts: Bricolage Grotesque, Instrument Serif, Instrument Sans, DM Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet" />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
 
-    <!-- Material Icons -->
+    <!-- Temporary Material Icons CDN kept until Phase 7 finishes migrating legacy pages to lucide-react -->
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
-
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
   </head>
   <body>
     <div id="root"></div>

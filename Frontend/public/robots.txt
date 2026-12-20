@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /workspace/
+Disallow: /admin/
+Disallow: /certificate
+Disallow: /api/
+
+Sitemap: /sitemap.xml

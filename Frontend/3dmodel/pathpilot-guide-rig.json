@@ -1,0 +1,44 @@
+{
+  "name": "PathPilot_Guide",
+  "children": [
+    {
+      "name": "Torso",
+      "position": [
+        0,
+        1.05,
+        0
+      ],
+      "rotation": [
+        0.04,
+        0.08,
+        0
+      ]
+    },
+    {
+      "name": "LeftLeg",
+      "position": [
+        -0.22,
+        0.68,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "RightLeg",
+      "position": [
+        0.22,
+        0.68,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}
