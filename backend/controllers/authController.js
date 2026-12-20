@@ -13,7 +13,70 @@ let transporter;
 const normalizeEmail = value => typeof value === 'string' ? value.trim().toLowerCase() : '';
 const findValidOtp = (email, otp, purpose) => OTP.findOne({ email, otp, purpose, createdAt: { $gt: new Date(Date.now() - OTP_TTL_MS) } });
 
-const sendWithGmailApi = async (email, subject, text) => {
+const buildOtpEmailHtml = (otp, purpose) => {
+  const isReset = purpose === 'password-reset';
+  const heading = isReset ? 'Reset your password' : 'Verify your email';
+  const subtitle = isReset
+    ? 'Use this one-time verification code to reset your PathPilot account password.'
+    : 'Welcome to PathPilot! Enter this one-time verification code to activate your account.';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background-color:#F4F1EA;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0E1220;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F4F1EA;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background-color:#FFFFFF;border:1px solid #D9D4C6;border-radius:20px;overflow:hidden;box-shadow:0 12px 32px rgba(14,18,32,0.08);">
+          <tr>
+            <td style="height:4px;background:linear-gradient(90deg,#FF6A2B 0%,#5B3DF0 55%,#D7F36B 100%);font-size:0;line-height:0;">&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="background-color:#0E1220;padding:24px 28px;">
+              <table role="presentation" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="width:36px;height:36px;border-radius:10px;background-color:#FF6A2B;text-align:center;vertical-align:middle;font-weight:800;font-size:18px;color:#FFFFFF;">
+                    P
+                  </td>
+                  <td style="padding-left:12px;">
+                    <div style="font-size:18px;font-weight:800;color:#FFFFFF;letter-spacing:-0.02em;line-height:1.1;">PathPilot</div>
+                    <div style="font-size:10px;font-weight:700;color:#D7F36B;letter-spacing:0.12em;text-transform:uppercase;margin-top:2px;">Cerebral Learning Studio</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px 28px;">
+              <h1 style="margin:0;font-size:24px;font-weight:800;color:#0E1220;letter-spacing:-0.02em;">${heading}</h1>
+              <p style="margin:12px 0 0;font-size:14px;line-height:1.6;color:#5B6070;">${subtitle}</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:24px 0;">
+                <tr>
+                  <td align="center" style="background-color:#F4F1EA;border:1.5px dashed #FF6A2B;border-radius:14px;padding:20px 16px;">
+                    <div style="font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#5B3DF0;margin-bottom:8px;">ONE-TIME PASSCODE (OTP)</div>
+                    <div style="font-family:'Courier New',Courier,monospace;font-size:34px;font-weight:800;letter-spacing:10px;color:#0E1220;">${otp}</div>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0;font-size:13px;line-height:1.6;color:#5B6070;">
+                This code expires in <strong style="color:#0E1220;">5 minutes</strong>. If you didn&apos;t request this, you can safely ignore this email.
+              </p>
+            </td>
+          </tr>
+          <tr>
+            <td style="background-color:#F4F1EA;border-top:1px solid #D9D4C6;padding:16px 28px;font-size:11px;color:#5B6070;text-align:center;">
+              Sent by <strong style="color:#0E1220;">PathPilot</strong> · Free Curated Career &amp; Learning Platform
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+};
+
+const sendWithGmailApi = async (email, subject, text, html) => {
   const { GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN, EMAIL_USER } = process.env;
   if (!GMAIL_CLIENT_ID || !GMAIL_CLIENT_SECRET || !GMAIL_REFRESH_TOKEN || !EMAIL_USER) {
     const error = new Error('Gmail API requires GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN, and EMAIL_USER.');
@@ -48,16 +111,37 @@ const sendWithGmailApi = async (email, subject, text) => {
     throw error;
   }
 
-  const mimeMessage = [
-    `From: ${EMAIL_USER}`,
-    `To: ${email}`,
-    `Subject: ${subject}`,
-    'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8',
-    'Content-Transfer-Encoding: 8bit',
-    '',
-    text,
-  ].join('\r\n');
+  const boundary = `pathpilot_${Date.now()}`;
+  const mimeMessage = html
+    ? [
+        `From: ${EMAIL_USER}`,
+        `To: ${email}`,
+        `Subject: ${subject}`,
+        'MIME-Version: 1.0',
+        `Content-Type: multipart/alternative; boundary="${boundary}"`,
+        '',
+        `--${boundary}`,
+        'Content-Type: text/plain; charset="UTF-8"',
+        'Content-Transfer-Encoding: 8bit',
+        '',
+        text,
+        `--${boundary}`,
+        'Content-Type: text/html; charset="UTF-8"',
+        'Content-Transfer-Encoding: 8bit',
+        '',
+        html,
+        `--${boundary}--`,
+      ].join('\r\n')
+    : [
+        `From: ${EMAIL_USER}`,
+        `To: ${email}`,
+        `Subject: ${subject}`,
+        'MIME-Version: 1.0',
+        'Content-Type: text/plain; charset=UTF-8',
+        'Content-Transfer-Encoding: 8bit',
+        '',
+        text,
+      ].join('\r\n');
   const raw = Buffer.from(mimeMessage, 'utf8').toString('base64')
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
@@ -83,15 +167,24 @@ const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '30d' });
 };
 
-const sendEmail = async (email, subject, text) => {
-  if (process.env.GMAIL_CLIENT_ID || process.env.GMAIL_CLIENT_SECRET || process.env.GMAIL_REFRESH_TOKEN) {
-    return sendWithGmailApi(email, subject, text);
+const sendEmail = async (email, subject, text, html) => {
+  const hasGmailApiConfig = Boolean(
+    process.env.GMAIL_CLIENT_ID &&
+    process.env.GMAIL_CLIENT_SECRET &&
+    process.env.GMAIL_REFRESH_TOKEN &&
+    process.env.EMAIL_USER
+  );
+  if (hasGmailApiConfig) {
+    return sendWithGmailApi(email, subject, text, html);
   }
 
   // Use HTTPS on Render Free, where outbound SMTP is blocked.
   if (process.env.RESEND_API_KEY) {
-    if (!process.env.EMAIL_FROM) {
-      throw new Error('Set EMAIL_FROM to a sender address verified with the email provider.');
+    const rawFrom = (process.env.EMAIL_FROM || '').trim().replace(/^["']+|["']+$/g, '').trim();
+    const isValidFrom = /^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(rawFrom) || /^[^<>]+<[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+>$/.test(rawFrom);
+    const fromAddress = isValidFrom ? rawFrom : 'PathPilot <onboarding@resend.dev>';
+    if (!isValidFrom) {
+      console.warn(`Invalid EMAIL_FROM ("${process.env.EMAIL_FROM || ''}"); falling back to "${fromAddress}".`);
     }
 
     let response;
@@ -102,7 +195,7 @@ const sendEmail = async (email, subject, text) => {
           Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ from: process.env.EMAIL_FROM, to: [email], subject, text }),
+        body: JSON.stringify({ from: fromAddress, to: [email], subject, text, ...(html ? { html } : {}) }),
         signal: AbortSignal.timeout(15000),
       });
     } catch (cause) {
@@ -124,34 +217,54 @@ const sendEmail = async (email, subject, text) => {
     throw new Error('Email is not configured. Set RESEND_API_KEY and EMAIL_FROM for Render Free.');
   }
 
-  const port = Number(process.env.SMTP_PORT || 465);
-  transporter ||= nodemailer.createTransport({
-    host: 'smtp.gmail.com',
-    port,
-    secure: port === 465,
-    connectionTimeout: 15000,
-    greetingTimeout: 15000,
-    socketTimeout: 20000,
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
-  });
+  const primaryPort = Number(process.env.SMTP_PORT || 465);
+  const sendViaSmtp = (port) => {
+    const smtpTransporter = nodemailer.createTransport({
+      host: 'smtp.gmail.com',
+      port,
+      secure: port === 465,
+      connectionTimeout: 12000,
+      greetingTimeout: 12000,
+      socketTimeout: 15000,
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+    return smtpTransporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: email,
+      subject,
+      text,
+      ...(html ? { html } : {}),
+    });
+  };
 
-  await transporter.sendMail({
-    from: process.env.EMAIL_USER,
-    to: email,
-    subject,
-    text,
-  });
+  try {
+    await sendViaSmtp(primaryPort);
+  } catch (smtpError) {
+    const isConnErr =
+      ['ECONNREFUSED', 'ETIMEDOUT', 'ECONNECTION', 'ESOCKET'].includes(smtpError.code) ||
+      /ECONNREFUSED|ETIMEDOUT|ECONNECTION/i.test(smtpError.message || '');
+    if (primaryPort === 465 && isConnErr) {
+      await sendViaSmtp(587);
+      return;
+    }
+    throw smtpError;
+  }
 };
 
 const issueOtp = async (email, purpose, subject, message) => {
-  const otp = otpGenerator.generate(6, { upperCaseAlphabets: false, specialChars: false });
+  const otp = otpGenerator.generate(6, {
+    digits: true,
+    lowerCaseAlphabets: false,
+    upperCaseAlphabets: false,
+    specialChars: false,
+  });
   await OTP.deleteMany({ email, purpose });
   const record = await OTP.create({ email, otp, purpose });
   try {
-    await sendEmail(email, subject, message(otp));
+    await sendEmail(email, subject, message(otp), buildOtpEmailHtml(otp, purpose));
   } catch (error) {
     await OTP.deleteOne({ _id: record._id });
     throw error;
@@ -231,6 +344,14 @@ export const verifyEmail = async (req, res) => {
       res.status(404).json({ message: 'User not found' });
     }
   } catch (error) {
+    const isConnErr =
+      ['ECONNREFUSED', 'ETIMEDOUT', 'ECONNECTION', 'ESOCKET', 'EMAIL_CONNECTION', 'EMAIL_TIMEOUT'].includes(error.code) ||
+      /ECONNREFUSED|ETIMEDOUT|ECONNECTION/i.test(error.message || '');
+    if (isConnErr) {
+      return res.status(503).json({
+        message: 'Could not reach the email server (SMTP ports 465/587 blocked on this network). Set RESEND_API_KEY or Gmail API OAuth in backend/.env.'
+      });
+    }
     res.status(500).json({ message: error.message });
   }
 };
@@ -263,6 +384,14 @@ export const loginUser = async (req, res) => {
       res.status(401).json({ message: 'Invalid email or password' });
     }
   } catch (error) {
+    const isConnErr =
+      ['ECONNREFUSED', 'ETIMEDOUT', 'ECONNECTION', 'ESOCKET', 'EMAIL_CONNECTION', 'EMAIL_TIMEOUT'].includes(error.code) ||
+      /ECONNREFUSED|ETIMEDOUT|ECONNECTION/i.test(error.message || '');
+    if (isConnErr) {
+      return res.status(503).json({
+        message: 'Could not reach the email server (SMTP ports 465/587 blocked on this network). Set RESEND_API_KEY or Gmail API OAuth in backend/.env.'
+      });
+    }
     res.status(500).json({ message: error.message });
   }
 };
@@ -279,6 +408,14 @@ export const forgotPassword = async (req, res) => {
 
     res.status(200).json({ message: 'OTP sent to email' });
   } catch (error) {
+    const isConnErr =
+      ['ECONNREFUSED', 'ETIMEDOUT', 'ECONNECTION', 'ESOCKET', 'EMAIL_CONNECTION', 'EMAIL_TIMEOUT'].includes(error.code) ||
+      /ECONNREFUSED|ETIMEDOUT|ECONNECTION/i.test(error.message || '');
+    if (isConnErr) {
+      return res.status(503).json({
+        message: 'Could not reach the email server (SMTP ports 465/587 blocked on this network). Set RESEND_API_KEY or Gmail API OAuth in backend/.env.'
+      });
+    }
     res.status(500).json({ message: error.message });
   }
 };
@@ -308,6 +445,14 @@ export const resetPassword = async (req, res) => {
 
     res.status(200).json({ message: 'Password reset successful' });
   } catch (error) {
+    const isConnErr =
+      ['ECONNREFUSED', 'ETIMEDOUT', 'ECONNECTION', 'ESOCKET', 'EMAIL_CONNECTION', 'EMAIL_TIMEOUT'].includes(error.code) ||
+      /ECONNREFUSED|ETIMEDOUT|ECONNECTION/i.test(error.message || '');
+    if (isConnErr) {
+      return res.status(503).json({
+        message: 'Could not reach the email server (SMTP ports 465/587 blocked on this network). Set RESEND_API_KEY or Gmail API OAuth in backend/.env.'
+      });
+    }
     res.status(500).json({ message: error.message });
   }
 };
@@ -381,6 +526,14 @@ export const updateProfile = async (req, res) => {
       res.status(404).json({ message: 'User not found' });
     }
   } catch (error) {
+    const isConnErr =
+      ['ECONNREFUSED', 'ETIMEDOUT', 'ECONNECTION', 'ESOCKET', 'EMAIL_CONNECTION', 'EMAIL_TIMEOUT'].includes(error.code) ||
+      /ECONNREFUSED|ETIMEDOUT|ECONNECTION/i.test(error.message || '');
+    if (isConnErr) {
+      return res.status(503).json({
+        message: 'Could not reach the email server (SMTP ports 465/587 blocked on this network). Set RESEND_API_KEY or Gmail API OAuth in backend/.env.'
+      });
+    }
     res.status(500).json({ message: error.message });
   }
 };
@@ -421,6 +574,14 @@ export const seedAdmin = async (req, res) => {
       admin: { _id: adminUser._id, name: adminUser.name, email: adminUser.email, role: adminUser.role }
     });
   } catch (error) {
+    const isConnErr =
+      ['ECONNREFUSED', 'ETIMEDOUT', 'ECONNECTION', 'ESOCKET', 'EMAIL_CONNECTION', 'EMAIL_TIMEOUT'].includes(error.code) ||
+      /ECONNREFUSED|ETIMEDOUT|ECONNECTION/i.test(error.message || '');
+    if (isConnErr) {
+      return res.status(503).json({
+        message: 'Could not reach the email server (SMTP ports 465/587 blocked on this network). Set RESEND_API_KEY or Gmail API OAuth in backend/.env.'
+      });
+    }
     res.status(500).json({ message: error.message });
   }
 };
@@ -470,6 +631,14 @@ export const submitContactMessage = async (req, res) => {
       contactId: contact._id
     });
   } catch (error) {
+    const isConnErr =
+      ['ECONNREFUSED', 'ETIMEDOUT', 'ECONNECTION', 'ESOCKET', 'EMAIL_CONNECTION', 'EMAIL_TIMEOUT'].includes(error.code) ||
+      /ECONNREFUSED|ETIMEDOUT|ECONNECTION/i.test(error.message || '');
+    if (isConnErr) {
+      return res.status(503).json({
+        message: 'Could not reach the email server (SMTP ports 465/587 blocked on this network). Set RESEND_API_KEY or Gmail API OAuth in backend/.env.'
+      });
+    }
     res.status(500).json({ message: error.message });
   }
 };
